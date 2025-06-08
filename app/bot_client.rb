@@ -56,10 +56,18 @@ class BotClient
   end
 
   def handle_message(message, bot)
-    @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
+    Thread.current[:cid] = correlation_id_de(message)
+    SemanticLogger.tagged(Thread.current[:cid]) do
+      @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
+      Routes.new.handle(bot, message)
+    rescue StandardError => e
+      @logger.error "Error al procesar el mensaje: #{e.message}"
+    end
+  end
 
-    Routes.new.handle(bot, message)
-  rescue StandardError => e
-    @logger.error "Error al procesar el mensaje: #{e.message}"
+  def correlation_id_de(message)
+    return "cid:#{message.id}" if message.is_a?(Telegram::Bot::Types::CallbackQuery)
+
+    "cid:#{message.chat.id}-#{message.message_id}"
   end
 end
