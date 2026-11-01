@@ -1,4 +1,4 @@
-FROM ruby:3.3.1
+FROM ruby:3.3.6
 ARG GIT_COMMIT=undefined
 ARG VERSION=undefined
 RUN mkdir /app
