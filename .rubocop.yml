@@ -1,4 +1,4 @@
-require: rubocop-rspec
+plugins: rubocop-rspec
 
 AllCops:
   NewCops: disable
@@ -13,7 +13,7 @@ Metrics/BlockLength:
 Layout/LineLength:
   Max: 200
   AllowedPatterns: ['(When|Given|Then)', '(get|post|put)']
-Naming/PredicateName:
+Naming/PredicatePrefix:
   Enabled: false
 Style/FrozenStringLiteralComment:
   EnforcedStyle: never
@@ -33,5 +33,6 @@ RSpec/MultipleExpectations:
   Max: 3
 Style/GuardClause:
   Enabled: false
-
+RSpec/NoExpectationExample:
+  Enabled: false
    
