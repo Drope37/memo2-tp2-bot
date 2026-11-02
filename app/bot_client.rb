@@ -14,7 +14,11 @@ class BotClient
       SemanticLogger.add_appender(
         appender: :http,
         url: log_url,
-        application: 'bot'
+        application: 'bot',
+        header: {
+          'Authorization' => "Bearer #{ENV['LOG_TOKEN']}",
+          'Content-Type' => 'application/x-ndjson'
+        }
       )
     end
     @logger = SemanticLogger['BotClient']

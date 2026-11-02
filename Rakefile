@@ -16,7 +16,6 @@ end
 
 RuboCop::RakeTask.new(:rubocop) do |task|
   task.options = ['--display-cop-names']
-  task.requires << 'rubocop-rspec'
 end
 
 task build_server: %i[rubocop spec_report]
