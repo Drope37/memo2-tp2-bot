@@ -8,6 +8,7 @@ variables:
 stages:
   - build
   - package
+  - deploy_prod
   - deploy_test
 
 build_job:
@@ -40,6 +41,21 @@ package_job:
     - docker push $CI_REGISTRY_IMAGE:latest
   only:
     - tags
+
+deploy_prod_job:
+  stage: deploy_prod
+  image: nicopaez/kubectl:1.37.0
+  environment: prod
+  script:
+    - VERSION=$(cat VERSION.txt)
+    - cp ${KUBECONFIG} $HOME/.kube/config
+    - cp ${SECRETS} infra/${CI_ENVIRONMENT_NAME}.secrets.yaml
+    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.secrets.yaml
+    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.configmap.yaml
+    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} set image deployment/telegrambot telegrambot=$CI_REGISTRY_IMAGE:$VERSION
+  only:
+    - tags
+  when: manual
 
 deploy_test_job:
   stage: deploy_test
