@@ -7,7 +7,8 @@ RUN groupadd -r -g 1001 appuser
 RUN useradd -m -r -u 1001 -g appuser appuser
 COPY Gemfile /app
 COPY Gemfile.lock /app
-RUN bundler install --without test development
+RUN bundle config set without 'staging production'
+RUN bundler install
 COPY . /app
 LABEL GIT_COMMIT=$GIT_COMMIT
 LABEL VERSION=$VERSION
