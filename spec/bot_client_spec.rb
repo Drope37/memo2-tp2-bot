@@ -169,5 +169,18 @@ describe 'BotClient' do
 
       BotClient.new(token).run_once
     end
+
+    it 'RU1: registra la cuenta con el mail que manda el usuario',
+       skip: 'RU1 en curso: falta registrar la cuenta en la API' do
+      token = 'fake_token'
+      stub_request(:post, 'https://api.test/usuarios')
+        .with(body: { telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
+        .to_return(status: 201)
+
+      when_i_send_text(token, 'juan@mail.com')
+      then_i_get_text(token, 'Â¡Listo! Quedaste registrado con juan@mail.com.')
+
+      BotClient.new(token).run_once
+    end
   end
 end

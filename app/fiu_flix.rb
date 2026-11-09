@@ -6,4 +6,8 @@ class FiuFlix
   def necesita_mail?(user_id)
     !@conector_api.registrado?('telegram', user_id)
   end
+
+  def registrar(telegram_id, email)
+    @conector_api.registrar(telegram_id, email)
+  end
 end

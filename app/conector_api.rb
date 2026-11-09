@@ -13,4 +13,6 @@ class ConectorApi
 
     raise "Error al consultar el registro: HTTP #{response.status}"
   end
+
+  def registrar(telegram_id, email); end
 end

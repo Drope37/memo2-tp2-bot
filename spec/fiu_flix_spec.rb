@@ -9,4 +9,11 @@ describe FiuFlix do
 
     expect(described_class.new(conector_api).necesita_mail?(141_733_544)).to be true
   end
+
+  it 'registra en la API la cuenta con su mail' do
+    conector_api = instance_double(ConectorApi)
+    expect(conector_api).to receive(:registrar).with(141_733_544, 'juan@mail.com')
+
+    described_class.new(conector_api).registrar(141_733_544, 'juan@mail.com')
+  end
 end
