@@ -1,3 +1,5 @@
+require_relative 'errores'
+
 class FiuFlix
   def initialize(conector_api)
     @conector_api = conector_api
@@ -10,7 +12,7 @@ class FiuFlix
   def registrar(telegram_id, email)
     @conector_api.registrar(telegram_id, email)
     true
-  rescue StandardError
+  rescue ErrorDeApi
     false
   end
 end

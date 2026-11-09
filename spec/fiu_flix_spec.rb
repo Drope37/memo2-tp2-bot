@@ -30,4 +30,12 @@ describe FiuFlix do
 
     expect(described_class.new(conector_api).registrar(141_733_544, 'juan@mail.com')).to be false
   end
+
+  it 'deja pasar el error de cuenta ya registrada' do
+    conector_api = instance_double(ConectorApi)
+    allow(conector_api).to receive(:registrar).and_raise(CuentaYaRegistradaError)
+
+    expect { described_class.new(conector_api).registrar(141_733_544, 'otro@mail.com') }
+      .to raise_error(CuentaYaRegistradaError)
+  end
 end
