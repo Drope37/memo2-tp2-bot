@@ -10,5 +10,7 @@ class FiuFlix
   def registrar(telegram_id, email)
     @conector_api.registrar(telegram_id, email)
     true
+  rescue StandardError
+    false
   end
 end
