@@ -158,7 +158,7 @@ describe 'BotClient' do
       stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
     end
 
-    it 'RU5: pide el mail a una cuenta nueva que inicia la conversación' do
+    it 'pide el mail a una cuenta nueva que inicia la conversación' do
       token = 'fake_token'
       user_url = 'https://api.test/usuarios/telegram/141733544'
 
