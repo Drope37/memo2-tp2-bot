@@ -31,7 +31,7 @@ RSpec/MessageSpies:
   EnforcedStyle: receive
 RSpec/MultipleExpectations:
   Max: 3
-RSPEC/ExampleLength:
+RSpec/ExampleLength:
   Max: 10
 Style/GuardClause:
   Enabled: false
