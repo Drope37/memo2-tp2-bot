@@ -20,6 +20,6 @@ class ConectorApi
                             'Content-Type' => 'application/json')
 
     raise CuentaYaRegistradaError if response.status == 409
-    raise StandardError unless response.status == 201
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al registrar la cuenta" unless response.status == 201
   end
 end

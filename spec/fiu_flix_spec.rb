@@ -26,7 +26,7 @@ describe FiuFlix do
 
   it 'devuelve false si la API no registra la cuenta' do
     conector_api = instance_double(ConectorApi)
-    allow(conector_api).to receive(:registrar).and_raise(StandardError)
+    allow(conector_api).to receive(:registrar).and_raise(ErrorDeApi)
 
     expect(described_class.new(conector_api).registrar(141_733_544, 'juan@mail.com')).to be false
   end
