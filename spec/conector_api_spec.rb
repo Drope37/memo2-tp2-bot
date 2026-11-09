@@ -34,4 +34,11 @@ describe ConectorApi do
     expect(a_request(:post, "#{api_url}/usuarios")
       .with(body: { telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)).to have_been_made
   end
+
+  it 'lanza un error si la API no registra la cuenta' do
+    stub_request(:post, "#{api_url}/usuarios").to_return(status: 500)
+
+    expect { conector_api.registrar(141_733_544, 'juan@mail.com') }
+      .to raise_error(StandardError)
+  end
 end

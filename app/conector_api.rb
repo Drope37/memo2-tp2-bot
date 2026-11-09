@@ -15,7 +15,9 @@ class ConectorApi
   end
 
   def registrar(telegram_id, email)
-    Faraday.post("#{@api_url}/usuarios", { telegram_id:, email: }.to_json,
-                 'Content-Type' => 'application/json')
+    response = Faraday.post("#{@api_url}/usuarios", { telegram_id:, email: }.to_json,
+                            'Content-Type' => 'application/json')
+
+    raise StandardError unless response.status == 201
   end
 end
