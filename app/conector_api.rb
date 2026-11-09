@@ -1,4 +1,5 @@
 require 'faraday'
+require_relative 'errores'
 
 class ConectorApi
   def initialize(api_url)
@@ -18,6 +19,7 @@ class ConectorApi
     response = Faraday.post("#{@api_url}/usuarios", { telegram_id:, email: }.to_json,
                             'Content-Type' => 'application/json')
 
+    raise CuentaYaRegistradaError if response.status == 409
     raise StandardError unless response.status == 201
   end
 end

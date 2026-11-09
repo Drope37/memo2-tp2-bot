@@ -41,4 +41,10 @@ describe ConectorApi do
     expect { conector_api.registrar(141_733_544, 'juan@mail.com') }
       .to raise_error(StandardError)
   end
+
+  it 'lanza CuentaYaRegistradaError si la API responde que la cuenta ya estÃ¡ registrada' do
+    stub_request(:post, "#{api_url}/usuarios").to_return(status: 409)
+
+    expect { conector_api.registrar(141_733_544, 'otro@mail.com') }.to raise_error(CuentaYaRegistradaError)
+  end
 end
