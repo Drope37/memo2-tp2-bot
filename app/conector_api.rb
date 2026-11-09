@@ -14,5 +14,8 @@ class ConectorApi
     raise "Error al consultar el registro: HTTP #{response.status}"
   end
 
-  def registrar(telegram_id, email); end
+  def registrar(telegram_id, email)
+    Faraday.post("#{@api_url}/usuarios", { telegram_id:, email: }.to_json,
+                 'Content-Type' => 'application/json')
+  end
 end
