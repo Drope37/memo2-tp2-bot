@@ -59,6 +59,17 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: 'Uh? No te entiendo! Me repetis la pregunta?')
   end
 
+  on_message_pattern(/\A(?<email>\S+@\S+)\z/) do |bot, message, args|
+    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
+    texto = if fiu_flix.registrar(message.chat.id, args['email'])
+              "¡Listo! Quedaste registrado con #{args['email']}."
+            else
+              'error'
+            end
+
+    bot.api.send_message(chat_id: message.chat.id, text: texto)
+  end
+
   on_message 'hola' do |bot, message|
     fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
     texto = if fiu_flix.necesita_mail?(message.from.id)
