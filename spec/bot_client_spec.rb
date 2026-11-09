@@ -152,4 +152,16 @@ describe 'BotClient' do
 
     app.run_once
   end
+
+  xit 'pide el mail cuando una cuenta nueva inicia la conversación' do
+    token = 'fake_token'
+    user_url = 'https://api.test/usuarios/telegram/141733544'
+
+    stub_request(:get, user_url).to_return(status: 404)
+
+    when_i_send_text(token, 'hola')
+    then_i_get_text(token, '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.')
+
+    BotClient.new(token).run_once
+  end
 end

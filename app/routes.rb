@@ -1,6 +1,8 @@
 require "#{File.dirname(__FILE__)}/../lib/routing"
 require "#{File.dirname(__FILE__)}/../lib/version"
 require "#{File.dirname(__FILE__)}/tv/series"
+require_relative 'conector_api'
+require_relative 'fiu_flix'
 
 class Routes
   include Routing
@@ -55,5 +57,16 @@ class Routes
 
   default do |bot, message|
     bot.api.send_message(chat_id: message.chat.id, text: 'Uh? No te entiendo! Me repetis la pregunta?')
+  end
+
+  on_message 'hola' do |bot, message|
+    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
+    texto = if fiu_flix.necesita_mail?(message.from.id)
+              '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.'
+            else
+              "Hola, #{message.from.first_name}"
+            end
+
+    bot.api.send_message(chat_id: message.chat.id, text: texto)
   end
 end
