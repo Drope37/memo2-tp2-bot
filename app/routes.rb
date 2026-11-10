@@ -76,7 +76,7 @@ class Routes
 
   on_message 'hola' do |bot, message|
     fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
-    texto = if fiu_flix.necesita_mail?(message.from.id)
+    texto = if fiu_flix.necesita_mail?(message.chat.id)
               '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.'
             else
               "Hola, #{message.from.first_name}"
