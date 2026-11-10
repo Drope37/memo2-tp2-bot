@@ -24,6 +24,7 @@ class ConectorApi
     response = Faraday.post(url, { telegram_id:, email: }.to_json, 'Content-Type' => 'application/json')
     @logger.info("POST #{url}: HTTP #{response.status}")
 
+    raise MailInvalidoError if response.status == 400
     raise CuentaYaRegistradaError if response.status == 409
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al registrar la cuenta" unless response.status == 201
   end

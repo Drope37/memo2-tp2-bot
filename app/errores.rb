@@ -6,3 +6,6 @@ end
 
 class UsuarioNoRegistradoError < StandardError
 end
+
+class MailInvalidoError < StandardError
+end

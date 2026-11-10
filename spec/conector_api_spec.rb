@@ -80,4 +80,10 @@ describe ConectorApi do
 
     expect { conector_api.novedades_semanales(141_733_544) }.to raise_error(UsuarioNoRegistradoError)
   end
+
+  it 'lanza MailInvalidoError si la API responde que el mail es inválido' do
+    stub_request(:post, "#{api_url}/usuarios").to_return(status: 400)
+
+    expect { conector_api.registrar(141_733_544, 'juan@') }.to raise_error(MailInvalidoError)
+  end
 end
