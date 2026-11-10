@@ -156,6 +156,20 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'VR6: avisa que el mail no es válido',
+       skip: 'falta que el bot muestre el error cuando de mail inválido' do
+      token = 'fake_token'
+      stub_request(:post, 'https://api.test/usuarios').to_return(status: 400, body: { error: 'El mail no tiene un formato válido' }.to_json)
+
+      when_i_send_text(token, 'juan @mail.com')
+      envio = then_i_get_text(token, 'Ese mail no es válido. Revisalo y mandámelo de nuevo.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+      a
+    end
   end
 
   describe 'novedades semanales' do
