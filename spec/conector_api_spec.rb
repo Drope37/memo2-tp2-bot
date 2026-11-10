@@ -26,6 +26,15 @@ describe ConectorApi do
       .to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al consultar la cuenta')
   end
 
+  it 'loguea cada consulta a la API con el código de respuesta' do
+    logger = instance_double(SemanticLogger::Logger)
+    stub_request(:get, usuario_url).to_return(status: 404)
+
+    expect(logger).to receive(:info).with("GET #{usuario_url}: HTTP 404")
+
+    described_class.new(api_url, logger:).registrado?('telegram', 141_733_544)
+  end
+
   it 'registra la cuenta enviando a la API su id de Telegram y su mail' do
     stub_request(:post, "#{api_url}/usuarios").to_return(status: 201)
 

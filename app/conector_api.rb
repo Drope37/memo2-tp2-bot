@@ -1,14 +1,17 @@
 require 'faraday'
-require 'json'
+require 'semantic_logger'
 require_relative 'errores'
 
 class ConectorApi
-  def initialize(api_url)
+  def initialize(api_url, logger: SemanticLogger['ConectorApi'])
     @api_url = api_url
+    @logger = logger
   end
 
   def registrado?(plataforma, user_id)
-    response = Faraday.get("#{@api_url}/usuarios/#{plataforma}/#{user_id}")
+    url = "#{@api_url}/usuarios/#{plataforma}/#{user_id}"
+    response = Faraday.get(url)
+    @logger.info("GET #{url}: HTTP #{response.status}")
 
     return true if response.status == 200
     return false if response.status == 404
