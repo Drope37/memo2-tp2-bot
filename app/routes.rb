@@ -81,6 +81,8 @@ class Routes
             end
 
     bot.api.send_message(chat_id: message.chat.id, text: texto)
+  rescue ErrorDeApi
+    bot.api.send_message(chat_id: message.chat.id, text: 'Hubo un problema técnico, probá de nuevo más tarde.')
   end
 
   on_message 'novedades' do |bot, message|
