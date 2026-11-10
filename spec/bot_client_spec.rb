@@ -175,9 +175,11 @@ describe 'BotClient' do
       stub_request(:get, user_url).to_return(status: 404)
 
       when_i_send_text(token, 'hola')
-      then_i_get_text(token, '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.')
+      envio = then_i_get_text(token, '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.')
 
       BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
     end
 
     it 'RU1: registra la cuenta con el mail que manda el usuario' do
@@ -187,9 +189,11 @@ describe 'BotClient' do
         .to_return(status: 201)
 
       when_i_send_text(token, 'juan@mail.com')
-      then_i_get_text(token, '¡Listo! Quedaste registrado con juan@mail.com.')
+      envio = then_i_get_text(token, '¡Listo! Quedaste registrado con juan@mail.com.')
 
       BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
     end
 
     it 'RU2: avisa que la cuenta ya está registrada si manda otro mail' do
@@ -199,9 +203,11 @@ describe 'BotClient' do
         .to_return(status: 409)
 
       when_i_send_text(token, 'otro@mail.com')
-      then_i_get_text(token, 'Esta cuenta de Telegram ya está registrada.')
+      envio = then_i_get_text(token, 'Esta cuenta de Telegram ya está registrada.')
 
       BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
     end
   end
 end
