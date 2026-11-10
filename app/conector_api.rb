@@ -20,8 +20,9 @@ class ConectorApi
   end
 
   def registrar(telegram_id, email)
-    response = Faraday.post("#{@api_url}/usuarios", { telegram_id:, email: }.to_json,
-                            'Content-Type' => 'application/json')
+    url = "#{@api_url}/usuarios"
+    response = Faraday.post(url, { telegram_id:, email: }.to_json, 'Content-Type' => 'application/json')
+    @logger.info("POST #{url}: HTTP #{response.status}")
 
     raise CuentaYaRegistradaError if response.status == 409
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al registrar la cuenta" unless response.status == 201

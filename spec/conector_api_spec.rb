@@ -44,6 +44,15 @@ describe ConectorApi do
       .with(body: { telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)).to have_been_made
   end
 
+  it 'loguea cada registro en la API con el código de respuesta' do
+    logger = instance_double(SemanticLogger::Logger)
+    stub_request(:post, "#{api_url}/usuarios").to_return(status: 201)
+
+    expect(logger).to receive(:info).with("POST #{api_url}/usuarios: HTTP 201")
+
+    described_class.new(api_url, logger:).registrar(141_733_544, 'juan@mail.com')
+  end
+
   it 'lanza un error si la API no registra la cuenta' do
     stub_request(:post, "#{api_url}/usuarios").to_return(status: 500)
 
