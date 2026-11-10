@@ -228,8 +228,7 @@ describe 'BotClient' do
       stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
     end
 
-    it 'NS1: muestra una novedad con su género',
-       skip: 'NS1 en curso: falta pedir las novedades a la API' do
+    it 'NS1: muestra una novedad con su género' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })
