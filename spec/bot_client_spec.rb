@@ -153,6 +153,16 @@ describe 'BotClient' do
     app.run_once
   end
 
+  describe 'errores' do
+    it 'sigue funcionando si falla el procesamiento de un mensaje' do
+      token = 'fake_token'
+      when_i_send_text(token, 'hola')
+      allow_any_instance_of(Routes).to receive(:handle).and_raise(StandardError, 'error inesperado')
+
+      expect { BotClient.new(token).run_once }.not_to raise_error
+    end
+  end
+
   describe 'registro' do
     before :each do
       stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
