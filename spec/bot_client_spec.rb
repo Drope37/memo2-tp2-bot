@@ -182,8 +182,7 @@ describe 'BotClient' do
       BotClient.new(token).run_once
     end
 
-    it 'RU2: avisa que la cuenta ya está registrada si manda otro mail',
-       skip: 'RU2 en curso: falta distinguir una cuenta ya registrada' do
+    it 'RU2: avisa que la cuenta ya está registrada si manda otro mail' do
       token = 'fake_token'
       stub_request(:post, 'https://api.test/usuarios')
         .with(body: { telegram_id: 141_733_544, email: 'otro@mail.com' }.to_json)

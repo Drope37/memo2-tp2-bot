@@ -68,6 +68,8 @@ class Routes
             end
 
     bot.api.send_message(chat_id: message.chat.id, text: texto)
+  rescue CuentaYaRegistradaError
+    bot.api.send_message(chat_id: message.chat.id, text: 'Esta cuenta de Telegram ya está registrada.')
   end
 
   on_message 'hola' do |bot, message|
