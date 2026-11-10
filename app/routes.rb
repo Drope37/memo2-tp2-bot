@@ -7,6 +7,8 @@ require_relative 'fiu_flix'
 class Routes
   include Routing
 
+  MENSAJE_ERROR_TECNICO = 'Hubo un problema técnico, probá de nuevo más tarde.'.freeze
+
   on_message '/start' do |bot, message|
     bot.api.send_message(chat_id: message.chat.id, text: "Hola, #{message.from.first_name}")
   end
@@ -64,7 +66,7 @@ class Routes
     texto = if fiu_flix.registrar(message.chat.id, args['email'])
               "¡Listo! Quedaste registrado con #{args['email']}."
             else
-              'Hubo un problema técnico, probá de nuevo más tarde.'
+              MENSAJE_ERROR_TECNICO
             end
 
     bot.api.send_message(chat_id: message.chat.id, text: texto)
@@ -82,7 +84,7 @@ class Routes
 
     bot.api.send_message(chat_id: message.chat.id, text: texto)
   rescue ErrorDeApi
-    bot.api.send_message(chat_id: message.chat.id, text: 'Hubo un problema técnico, probá de nuevo más tarde.')
+    bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
   end
 
   on_message 'novedades' do |bot, message|
