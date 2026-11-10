@@ -27,7 +27,6 @@ class BotClient
   def start
     @logger.info "Starting bot version:#{Version.current}"
     @logger.info "username is #{@username}"
-    @logger.info "token is #{@token}"
     run_client do |bot|
       bot.listen { |message| handle_message(message, bot) }
     rescue StandardError => e
