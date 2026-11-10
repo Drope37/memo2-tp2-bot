@@ -9,3 +9,6 @@ end
 
 class MailInvalidoError < StandardError
 end
+
+class MailYaRegistradoError < StandardError
+end

@@ -86,4 +86,10 @@ describe ConectorApi do
 
     expect { conector_api.registrar(141_733_544, 'juan@') }.to raise_error(MailInvalidoError)
   end
+
+  it 'lanza MailYaRegistradoError si la API responde que el mail ya está registrado' do
+    stub_request(:post, "#{api_url}/usuarios").to_return(status: 409, body: { error: 'El mail ya está registrado' }.to_json)
+
+    expect { conector_api.registrar(141_733_544, 'juan@mail.com') }.to raise_error(MailYaRegistradoError)
+  end
 end
