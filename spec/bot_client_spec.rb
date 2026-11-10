@@ -206,8 +206,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'NS10: le pide el mail a una cuenta no registrada',
-       skip: 'NS10 en curso: falta distinguir una cuenta no registrada' do
+    it 'NS10: le pide el mail a una cuenta no registrada' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })

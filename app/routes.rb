@@ -61,5 +61,7 @@ class Routes
             end
 
     bot.api.send_message(chat_id: message.chat.id, text: texto)
+  rescue UsuarioNoRegistradoError
+    bot.api.send_message(chat_id: message.chat.id, text: 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?')
   end
 end
