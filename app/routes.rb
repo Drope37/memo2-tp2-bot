@@ -64,7 +64,7 @@ class Routes
     texto = if fiu_flix.registrar(message.chat.id, args['email'])
               "¡Listo! Quedaste registrado con #{args['email']}."
             else
-              'error'
+              'Hubo un problema técnico, probá de nuevo más tarde.'
             end
 
     bot.api.send_message(chat_id: message.chat.id, text: texto)
