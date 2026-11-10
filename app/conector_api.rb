@@ -12,7 +12,7 @@ class ConectorApi
     return true if response.status == 200
     return false if response.status == 404
 
-    raise "Error al consultar el registro: HTTP #{response.status}"
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al consultar la cuenta"
   end
 
   def registrar(telegram_id, email)
