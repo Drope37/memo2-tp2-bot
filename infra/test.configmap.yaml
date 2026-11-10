@@ -6,3 +6,4 @@ data:
   APP_MODE: production
   LOG_LEVEL: debug
   TELEGRAM_USERNAME: atuel_test_bot
+  API_URL: https://api.9521.com.ar/atuel-test
