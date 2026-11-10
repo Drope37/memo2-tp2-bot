@@ -47,4 +47,12 @@ describe ConectorApi do
 
     expect { conector_api.registrar(141_733_544, 'otro@mail.com') }.to raise_error(CuentaYaRegistradaError)
   end
+
+  it 'pide a la API las novedades semanales de la cuenta' do
+    stub_request(:get, "#{api_url}/novedades/semanales")
+      .with(query: { telegram_id: '141733544' })
+      .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'] }].to_json)
+
+    expect(conector_api.novedades_semanales(141_733_544)).to eq [{ 'titulo' => 'Matrix', 'generos' => ['Acción'] }]
+  end
 end

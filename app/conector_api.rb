@@ -1,4 +1,5 @@
 require 'faraday'
+require 'json'
 require_relative 'errores'
 
 class ConectorApi
@@ -23,5 +24,9 @@ class ConectorApi
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al registrar la cuenta" unless response.status == 201
   end
 
-  def novedades_semanales(telegram_id); end
+  def novedades_semanales(telegram_id)
+    response = Faraday.get("#{@api_url}/novedades/semanales", { telegram_id: })
+
+    JSON.parse(response.body)
+  end
 end
