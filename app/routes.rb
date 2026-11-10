@@ -90,8 +90,13 @@ class Routes
   on_message 'novedades' do |bot, message|
     fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
     novedades = fiu_flix.novedades_semanales(message.chat.id)
-    lineas = novedades.map { |novedad| "- #{novedad['titulo']} (#{novedad['generos'].join(', ')})" }
+    texto = if novedades.empty?
+              'No hay novedades esta semana.'
+            else
+              lineas = novedades.map { |novedad| "- #{novedad['titulo']} (#{novedad['generos'].join(', ')})" }
+              "Novedades de la semana:\n#{lineas.join("\n")}"
+            end
 
-    bot.api.send_message(chat_id: message.chat.id, text: "Novedades de la semana:\n#{lineas.join("\n")}")
+    bot.api.send_message(chat_id: message.chat.id, text: texto)
   end
 end

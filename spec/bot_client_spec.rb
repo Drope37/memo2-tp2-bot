@@ -253,5 +253,19 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'NS7: avisa que no hay novedades' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/novedades/semanales')
+        .with(query: { telegram_id: '141733544' })
+        .to_return(status: 200, body: [].to_json)
+
+      when_i_send_text(token, 'novedades')
+      envio = then_i_get_text(token, 'No hay novedades esta semana.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
