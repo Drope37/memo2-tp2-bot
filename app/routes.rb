@@ -37,6 +37,8 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: 'Esta cuenta de Telegram ya está registrada.')
   rescue MailInvalidoError
     bot.api.send_message(chat_id: message.chat.id, text: 'Ese mail no es válido. Revisalo y mandámelo de nuevo.')
+  rescue MailYaRegistradoError
+    bot.api.send_message(chat_id: message.chat.id, text: 'Ese mail ya está registrado con otra cuenta de Telegram.')
   end
 
   on_message 'hola' do |bot, message|

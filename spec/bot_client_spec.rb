@@ -169,8 +169,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'VR9: avisa que el mail ya está registrado con otra cuenta de Telegram',
-       skip: 'falta que el bot distinga el mail ya registrado' do
+    it 'VR9: avisa que el mail ya está registrado con otra cuenta de Telegram' do
       token = 'fake_token'
       stub_request(:post, 'https://api.test/usuarios').to_return(status: 409, body: { error: 'El mail ya está registrado' }.to_json)
 
