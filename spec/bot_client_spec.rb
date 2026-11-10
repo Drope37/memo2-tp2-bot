@@ -282,5 +282,20 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'NS10: le pide el mail a una cuenta no registrada',
+       skip: 'NS10 en curso: falta distinguir una cuenta no registrada' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/novedades/semanales')
+        .with(query: { telegram_id: '141733544' })
+        .to_return(status: 403, body: { error: 'El usuario no está registrado' }.to_json)
+
+      when_i_send_text(token, 'novedades')
+      envio = then_i_get_text(token, 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end

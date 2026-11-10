@@ -30,6 +30,7 @@ class ConectorApi
 
   def novedades_semanales(telegram_id)
     response = Faraday.get("#{@api_url}/novedades/semanales", { telegram_id: })
+    raise UsuarioNoRegistradoError if response.status == 403
 
     JSON.parse(response.body)
   end

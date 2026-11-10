@@ -3,3 +3,6 @@ end
 
 class ErrorDeApi < StandardError
 end
+
+class UsuarioNoRegistradoError < StandardError
+end
