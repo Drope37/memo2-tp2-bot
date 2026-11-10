@@ -210,4 +210,25 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
   end
+
+  describe 'novedades semanales' do
+    before :each do
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
+    end
+
+    it 'NS1: muestra una novedad con su género',
+       skip: 'NS1 en curso: falta pedir las novedades a la API' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/novedades/semanales')
+        .with(query: { telegram_id: '141733544' })
+        .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'] }].to_json)
+
+      when_i_send_text(token, 'novedades')
+      envio = then_i_get_text(token, "Novedades de la semana:\n- Matrix (Acción)")
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+  end
 end

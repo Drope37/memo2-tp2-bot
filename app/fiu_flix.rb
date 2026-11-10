@@ -15,4 +15,8 @@ class FiuFlix
   rescue ErrorDeApi
     false
   end
+
+  def novedades_semanales(telegram_id)
+    @conector_api.novedades_semanales(telegram_id)
+  end
 end

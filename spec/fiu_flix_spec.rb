@@ -38,4 +38,12 @@ describe FiuFlix do
     expect { described_class.new(conector_api).registrar(141_733_544, 'otro@mail.com') }
       .to raise_error(CuentaYaRegistradaError)
   end
+
+  it 'pide a la API las novedades semanales de la cuenta' do
+    novedades = [{ 'titulo' => 'Matrix', 'generos' => ['Acción'] }]
+    conector_api = instance_double(ConectorApi)
+    allow(conector_api).to receive(:novedades_semanales).with(141_733_544).and_return(novedades)
+
+    expect(described_class.new(conector_api).novedades_semanales(141_733_544)).to eq novedades
+  end
 end
