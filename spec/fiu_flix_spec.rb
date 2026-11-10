@@ -39,6 +39,14 @@ describe FiuFlix do
       .to raise_error(CuentaYaRegistradaError)
   end
 
+  it 'deja pasar el error de mail invalido' do
+    conector_api = instance_double(ConectorApi)
+    allow(conector_api).to receive(:registrar).and_raise(MailInvalidoError)
+
+    expect { described_class.new(conector_api).registrar(141_733_544, 'juan@') }
+      .to raise_error(MailInvalidoError)
+  end
+
   it 'pide a la API las novedades semanales de la cuenta' do
     novedades = [{ 'titulo' => 'Matrix', 'generos' => ['Acción'] }]
     conector_api = instance_double(ConectorApi)

@@ -24,7 +24,7 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: 'Uh? No te entiendo! Me repetis la pregunta?')
   end
 
-  on_message_pattern(/\A(?<email>\S+@\S+)\z/) do |bot, message, args|
+  on_message_pattern(/\A(?<email>.*@.*)\z/) do |bot, message, args|
     fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
     texto = if fiu_flix.registrar(message.chat.id, args['email'])
               "¡Listo! Quedaste registrado con #{args['email']}."
@@ -35,6 +35,8 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: texto)
   rescue CuentaYaRegistradaError
     bot.api.send_message(chat_id: message.chat.id, text: 'Esta cuenta de Telegram ya está registrada.')
+  rescue MailInvalidoError
+    bot.api.send_message(chat_id: message.chat.id, text: 'Ese mail no es válido. Revisalo y mandámelo de nuevo.')
   end
 
   on_message 'hola' do |bot, message|
