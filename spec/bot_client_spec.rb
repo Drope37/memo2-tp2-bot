@@ -267,5 +267,20 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'NS2 y NS8: muestra varias novedades en el orden en que las manda la API' do
+      token = 'fake_token'
+      novedades = [{ titulo: 'Matrix', generos: ['Ciencia ficción'] }, { titulo: 'Gladiador', generos: ['Acción'] },
+                   { titulo: 'Duro de matar', generos: ['Acción'] }]
+      stub_request(:get, 'https://api.test/novedades/semanales')
+        .with(query: { telegram_id: '141733544' }).to_return(status: 200, body: novedades.to_json)
+
+      when_i_send_text(token, 'novedades')
+      envio = then_i_get_text(token, "Novedades de la semana:\n- Matrix (Ciencia ficción)\n- Gladiador (Acción)\n- Duro de matar (Acción)")
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
