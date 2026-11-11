@@ -21,10 +21,6 @@ class Routes
     saludar(bot, message, "Hola, #{message.from.first_name}")
   end
 
-  on_message '/stop' do |bot, message|
-    bot.api.send_message(chat_id: message.chat.id, text: "Chau, #{message.from.username}")
-  end
-
   on_message '/version' do |bot, message|
     bot.api.send_message(chat_id: message.chat.id, text: Version.current)
   end

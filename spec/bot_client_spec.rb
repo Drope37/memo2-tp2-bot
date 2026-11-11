@@ -56,17 +56,6 @@ describe 'BotClient' do
     app.run_once
   end
 
-  it 'should get a /stop message and respond with Chau' do
-    token = 'fake_token'
-
-    when_i_send_text(token, '/stop')
-    then_i_get_text(token, 'Chau, egutter')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
   describe 'errores' do
     it 'sigue funcionando si falla el procesamiento de un mensaje' do
       token = 'fake_token'
