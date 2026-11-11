@@ -17,6 +17,19 @@ def when_i_send_text(token, message_text)
     .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
 end
 
+def when_i_send_sticker(token)
+  body = { "ok": true, "result": [{ "update_id": 693_981_719,
+                                    "message": { "message_id": 13,
+                                                 "from": { "id": 141_733_544, "is_bot": false, "first_name": 'Emilio', "username": 'egutter' },
+                                                 "chat": { "id": 141_733_544, "first_name": 'Emilio', "type": 'private' },
+                                                 "date": 1_557_782_998,
+                                                 "sticker": { "file_id": 'abc', "file_unique_id": 'abc', "type": 'regular',
+                                                              "width": 512, "height": 512, "is_animated": false, "is_video": false } } }] }
+
+  stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+    .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
+end
+
 def then_i_get_text(token, message_text)
   body = { "ok": true,
            "result": { "message_id": 12,
@@ -152,6 +165,18 @@ describe 'BotClient' do
 
       when_i_send_text(token, 'quiero ver algo')
       envio = then_i_get_text(token, 'Uh? No te entiendo! Me repetis la pregunta?')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+
+    it 'pide el mail a una cuenta nueva que manda algo que no es texto' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/usuarios/telegram/141733544').to_return(status: 404)
+
+      when_i_send_sticker(token)
+      envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
 
       BotClient.new(token).run_once
 
