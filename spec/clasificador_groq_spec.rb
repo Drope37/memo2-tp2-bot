@@ -39,4 +39,14 @@ describe ClasificadorGroq do
 
     expect(pedido).to have_been_requested
   end
+
+  it 'loguea cada consulta a Groq con el código de respuesta y la intención' do
+    logger = instance_double(SemanticLogger::Logger)
+    stub_request(:post, groq_url).to_return(status: 200, body: { choices: [{ message: { content: 'novedades_semanales' } }] }.to_json)
+
+    expect(logger).to receive(:info).with("POST #{groq_url}: HTTP 200")
+    expect(logger).to receive(:info).with('Groq respondió "novedades_semanales": intención novedades_semanales')
+
+    described_class.new(api_key: 'fake_groq_key', modelo: 'modelo-de-prueba', logger:).intencion('¿qué hay de nuevo esta semana?')
+  end
 end
