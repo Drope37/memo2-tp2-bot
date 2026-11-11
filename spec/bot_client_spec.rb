@@ -378,5 +378,17 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'avisa que hubo un problema técnico si falla el clasificador' do
+      token = 'fake_token'
+      stub_request(:post, 'https://api.groq.com/openai/v1/chat/completions').to_return(status: 429)
+
+      when_i_send_text(token, '¿qué hay de nuevo esta semana?')
+      envio = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end

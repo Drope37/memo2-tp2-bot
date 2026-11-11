@@ -53,6 +53,8 @@ class Routes
     when :novedades_semanales then mostrar_novedades(bot, message)
     else saludar(bot, message, 'Perdón, no puedo responder sobre eso.')
     end
+  rescue ErrorDeClasificador
+    bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
   end
 
   on_message_pattern(/\A(?<email>.*@.*)\z/) do |bot, message, args|
