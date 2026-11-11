@@ -353,5 +353,30 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'da la bienvenida a una cuenta no registrada que quiere registrarse con otras palabras' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
+
+      when_i_send_text(token, 'Hola, me quiero registrar')
+      envio = then_i_get_text(token, '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+
+    it 'da la bienvenida a una cuenta no registrada que pide algo que no está habilitado' do
+      token = 'fake_token'
+      when_groq_answers('otra')
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
+
+      when_i_send_text(token, '¿va a llover hoy?')
+      envio = then_i_get_text(token, '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
