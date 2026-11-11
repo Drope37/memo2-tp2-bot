@@ -7,6 +7,15 @@ class Routes
   include Routing
 
   MENSAJE_ERROR_TECNICO = 'Hubo un problema técnico, probá de nuevo más tarde.'.freeze
+  MENSAJE_BIENVENIDA = '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.'.freeze
+
+  def self.saludar(bot, message, texto_para_registrado)
+    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
+    texto = fiu_flix.necesita_mail?(message.chat.id) ? MENSAJE_BIENVENIDA : texto_para_registrado
+    bot.api.send_message(chat_id: message.chat.id, text: texto)
+  rescue ErrorDeApi
+    bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
+  end
 
   on_message '/start' do |bot, message|
     bot.api.send_message(chat_id: message.chat.id, text: "Hola, #{message.from.first_name}")
@@ -42,16 +51,7 @@ class Routes
   end
 
   on_message 'hola' do |bot, message|
-    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
-    texto = if fiu_flix.necesita_mail?(message.chat.id)
-              '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.'
-            else
-              "Hola, #{message.from.first_name}"
-            end
-
-    bot.api.send_message(chat_id: message.chat.id, text: texto)
-  rescue ErrorDeApi
-    bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
+    saludar(bot, message, "Hola, #{message.from.first_name}")
   end
 
   on_message 'novedades' do |bot, message|
