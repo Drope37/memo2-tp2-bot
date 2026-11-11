@@ -18,6 +18,28 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
   end
 
+  def self.intencion_de(message)
+    return :otra if message.text.nil?
+
+    clasificador = ClasificadorGroq.new(api_key: ENV.fetch('GROQ_API_KEY'), modelo: ENV.fetch('GROQ_MODEL'))
+    FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')), clasificador:).interpretar(message.text)
+  end
+
+  def self.mostrar_novedades(bot, message)
+    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
+    novedades = fiu_flix.novedades_semanales(message.chat.id)
+    bot.api.send_message(chat_id: message.chat.id, text: texto_de_novedades(novedades))
+  rescue UsuarioNoRegistradoError
+    bot.api.send_message(chat_id: message.chat.id, text: 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?')
+  end
+
+  def self.texto_de_novedades(novedades)
+    return 'No hay novedades esta semana.' if novedades.empty?
+
+    lineas = novedades.map { |novedad| "- #{novedad['titulo']} (#{novedad['generos'].join(', ')})" }
+    "Novedades de la semana:\n#{lineas.join("\n")}"
+  end
+
   on_message '/start' do |bot, message|
     saludar(bot, message, "Hola, #{message.from.first_name}")
   end
@@ -27,22 +49,10 @@ class Routes
   end
 
   default do |bot, message|
-    clasificador = ClasificadorGroq.new(api_key: ENV.fetch('GROQ_API_KEY'), modelo: ENV.fetch('GROQ_MODEL'))
-    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')), clasificador:)
-    if message.text && fiu_flix.interpretar(message.text) == :novedades_semanales
-      novedades = fiu_flix.novedades_semanales(message.chat.id)
-      texto = if novedades.empty?
-                'No hay novedades esta semana.'
-              else
-                lineas = novedades.map { |novedad| "- #{novedad['titulo']} (#{novedad['generos'].join(', ')})" }
-                "Novedades de la semana:\n#{lineas.join("\n")}"
-              end
-      bot.api.send_message(chat_id: message.chat.id, text: texto)
-    else
-      saludar(bot, message, 'Perdón, no puedo responder sobre eso.')
+    case intencion_de(message)
+    when :novedades_semanales then mostrar_novedades(bot, message)
+    else saludar(bot, message, 'Perdón, no puedo responder sobre eso.')
     end
-  rescue UsuarioNoRegistradoError
-    bot.api.send_message(chat_id: message.chat.id, text: 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?')
   end
 
   on_message_pattern(/\A(?<email>.*@.*)\z/) do |bot, message, args|
@@ -67,17 +77,6 @@ class Routes
   end
 
   on_message 'novedades' do |bot, message|
-    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
-    novedades = fiu_flix.novedades_semanales(message.chat.id)
-    texto = if novedades.empty?
-              'No hay novedades esta semana.'
-            else
-              lineas = novedades.map { |novedad| "- #{novedad['titulo']} (#{novedad['generos'].join(', ')})" }
-              "Novedades de la semana:\n#{lineas.join("\n")}"
-            end
-
-    bot.api.send_message(chat_id: message.chat.id, text: texto)
-  rescue UsuarioNoRegistradoError
-    bot.api.send_message(chat_id: message.chat.id, text: 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?')
+    mostrar_novedades(bot, message)
   end
 end
