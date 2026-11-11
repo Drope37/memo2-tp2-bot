@@ -1,6 +1,7 @@
 require "#{File.dirname(__FILE__)}/../lib/routing"
 require "#{File.dirname(__FILE__)}/../lib/version"
 require_relative 'conector_api'
+require_relative 'clasificador_groq'
 require_relative 'fiu_flix'
 
 class Routes
@@ -26,7 +27,20 @@ class Routes
   end
 
   default do |bot, message|
-    saludar(bot, message, 'Uh? No te entiendo! Me repetis la pregunta?')
+    clasificador = ClasificadorGroq.new(api_key: ENV.fetch('GROQ_API_KEY'), modelo: ENV.fetch('GROQ_MODEL'))
+    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')), clasificador:)
+    if message.text && fiu_flix.interpretar(message.text) == :novedades_semanales
+      novedades = fiu_flix.novedades_semanales(message.chat.id)
+      texto = if novedades.empty?
+                'No hay novedades esta semana.'
+              else
+                lineas = novedades.map { |novedad| "- #{novedad['titulo']} (#{novedad['generos'].join(', ')})" }
+                "Novedades de la semana:\n#{lineas.join("\n")}"
+              end
+      bot.api.send_message(chat_id: message.chat.id, text: texto)
+    else
+      saludar(bot, message, 'Uh? No te entiendo! Me repetis la pregunta?')
+    end
   end
 
   on_message_pattern(/\A(?<email>.*@.*)\z/) do |bot, message, args|

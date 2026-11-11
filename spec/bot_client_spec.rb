@@ -44,6 +44,11 @@ def then_i_get_text(token, message_text)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def when_groq_answers(content)
+  stub_request(:post, 'https://api.groq.com/openai/v1/chat/completions')
+    .to_return(status: 200, body: { choices: [{ message: { content: } }] }.to_json)
+end
+
 describe 'BotClient' do
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
@@ -68,7 +73,7 @@ describe 'BotClient' do
 
   describe 'registro' do
     before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
     end
 
     it 'pide el mail a una cuenta nueva que inicia la conversación' do
@@ -139,6 +144,7 @@ describe 'BotClient' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
+      when_groq_answers('otra')
       when_i_send_text(token, 'quiero ver algo')
       envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
 
@@ -152,6 +158,7 @@ describe 'BotClient' do
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
         .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
 
+      when_groq_answers('otra')
       when_i_send_text(token, 'quiero ver algo')
       envio = then_i_get_text(token, 'Uh? No te entiendo! Me repetis la pregunta?')
 
@@ -317,10 +324,9 @@ describe 'BotClient' do
       stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
     end
 
-    it 'LN1: muestra las novedades si se las piden con otras palabras', skip: 'falta que el bot interprete el pedido con el clasificador' do
+    it 'LN1: muestra las novedades si se las piden con otras palabras' do
       token = 'fake_token'
-      stub_request(:post, 'https://api.groq.com/openai/v1/chat/completions')
-        .to_return(status: 200, body: { choices: [{ message: { content: 'novedades_semanales' } }] }.to_json)
+      when_groq_answers('novedades_semanales')
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })
         .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'] }].to_json)
