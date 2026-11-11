@@ -12,3 +12,6 @@ end
 
 class MailYaRegistradoError < StandardError
 end
+
+class ErrorDeClasificador < StandardError
+end

@@ -22,4 +22,11 @@ describe ClasificadorGroq do
 
     expect(clasificador.intencion('¿va a llover hoy?')).to eq :otra
   end
+
+  it 'lanza un error técnico si Groq no responde bien' do
+    stub_request(:post, groq_url).to_return(status: 429, body: { error: { message: 'Rate limit reached' } }.to_json)
+
+    expect { clasificador.intencion('¿qué hay de nuevo esta semana?') }
+      .to raise_error(ErrorDeClasificador, 'Groq respondió HTTP 429 al clasificar el pedido')
+  end
 end
