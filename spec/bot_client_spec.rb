@@ -54,17 +54,6 @@ describe 'BotClient' do
     app.run_once
   end
 
-  it 'should get an unknown message message and respond with Do not understand' do
-    token = 'fake_token'
-
-    when_i_send_text(token, '/unknown')
-    then_i_get_text(token, 'Uh? No te entiendo! Me repetis la pregunta?')
-
-    app = BotClient.new(token)
-
-    app.run_once
-  end
-
   describe 'errores' do
     it 'sigue funcionando si falla el procesamiento de un mensaje' do
       token = 'fake_token'
@@ -144,13 +133,25 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'pide el mail a una cuenta nueva que manda cualquier otra cosa',
-       skip: 'falta que el default chequee el registro' do
+    it 'pide el mail a una cuenta nueva que manda cualquier otra cosa' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios/telegram/141733544').to_return(status: 404)
 
       when_i_send_text(token, 'quiero ver algo')
       envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+
+    it 'avisa a una cuenta registrada que no entiende el mensaje' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/usuarios/telegram/141733544')
+        .to_return(status: 200, body: { telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
+
+      when_i_send_text(token, 'quiero ver algo')
+      envio = then_i_get_text(token, 'Uh? No te entiendo! Me repetis la pregunta?')
 
       BotClient.new(token).run_once
 
