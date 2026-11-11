@@ -153,20 +153,6 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'avisa a una cuenta registrada que no entiende el mensaje' do
-      token = 'fake_token'
-      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
-        .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
-
-      when_groq_answers('otra')
-      when_i_send_text(token, 'quiero ver algo')
-      envio = then_i_get_text(token, 'Uh? No te entiendo! Me repetis la pregunta?')
-
-      BotClient.new(token).run_once
-
-      expect(envio).to have_been_requested
-    end
-
     it 'pide el mail a una cuenta nueva que manda algo que no es texto' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
@@ -348,6 +334,20 @@ describe 'BotClient' do
 
       when_i_send_text(token, '¿qué hay de nuevo esta semana?')
       envio = then_i_get_text(token, 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+
+    it 'LN2: avisa que no puede responder si le piden algo que no está habilitado' do
+      token = 'fake_token'
+      when_groq_answers('otra')
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
+        .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
+
+      when_i_send_text(token, '¿va a llover hoy?')
+      envio = then_i_get_text(token, 'Perdón, no puedo responder sobre eso.')
 
       BotClient.new(token).run_once
 
