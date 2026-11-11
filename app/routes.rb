@@ -50,7 +50,7 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: 'Ese mail ya está registrado con otra cuenta de Telegram.')
   end
 
-  on_message 'hola' do |bot, message|
+  on_message_pattern(/\Ahola\b/i) do |bot, message, _args|
     saludar(bot, message, "Hola, #{message.from.first_name}")
   end
 

@@ -119,13 +119,25 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'pide el mail a una cuenta nueva que saluda con otras palabras',
-       skip: 'falta reconocer el saludo con mayúsculas o con más texto' do
+    it 'pide el mail a una cuenta nueva que saluda con otras palabras' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios/telegram/141733544').to_return(status: 404)
 
       when_i_send_text(token, 'Hola, quiero usar FiuFlix')
       envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+
+    it 'saluda por su nombre a una cuenta registrada que dice Hola' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/usuarios/telegram/141733544')
+        .to_return(status: 200, body: { telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
+
+      when_i_send_text(token, 'Hola')
+      envio = then_i_get_text(token, 'Hola, Emilio')
 
       BotClient.new(token).run_once
 
