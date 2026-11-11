@@ -29,4 +29,14 @@ describe ClasificadorGroq do
     expect { clasificador.intencion('¿qué hay de nuevo esta semana?') }
       .to raise_error(ErrorDeClasificador, 'Groq respondió HTTP 429 al clasificar el pedido')
   end
+
+  it 'le pide a Groq que responda solo con una de las intenciones habilitadas' do
+    pedido = stub_request(:post, groq_url)
+             .with(body: hash_including(temperature: 0, messages: array_including(hash_including('role' => 'system', 'content' => a_string_including('novedades_semanales')))))
+             .to_return(status: 200, body: { choices: [{ message: { content: 'otra' } }] }.to_json)
+
+    clasificador.intencion('¿va a llover hoy?')
+
+    expect(pedido).to have_been_requested
+  end
 end
