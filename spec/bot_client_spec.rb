@@ -105,6 +105,19 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
+    it 'pide el mail a una cuenta nueva que manda /start',
+       skip: 'falta que /start chequee el registro' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/usuarios/telegram/141733544').to_return(status: 404)
+
+      when_i_send_text(token, '/start')
+      envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+
     it 'RU1: registra la cuenta con el mail que manda el usuario' do
       token = 'fake_token'
       stub_request(:post, 'https://api.test/usuarios')
