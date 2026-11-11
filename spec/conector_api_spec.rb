@@ -10,19 +10,19 @@ describe ConectorApi do
   it 'indica que la cuenta no esta registrada si la API responde 404' do
     stub_request(:get, usuario_url).to_return(status: 404)
 
-    expect(conector_api.registrado?('telegram', 141_733_544)).to be false
+    expect(conector_api.registrado?(141_733_544)).to be false
   end
 
   it 'indica que la cuenta esta registrada si la API responde 200' do
     stub_request(:get, usuario_url).to_return(status: 200, body: '{"id": 141733544, "email": "user@example.com"}')
 
-    expect(conector_api.registrado?('telegram', 141_733_544)).to be true
+    expect(conector_api.registrado?(141_733_544)).to be true
   end
 
   it 'no confunde un error de la API con una cuenta nueva' do
     stub_request(:get, usuario_url).to_return(status: 500)
 
-    expect { conector_api.registrado?('telegram', 141_733_544) }
+    expect { conector_api.registrado?(141_733_544) }
       .to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al consultar la cuenta')
   end
 
@@ -32,7 +32,7 @@ describe ConectorApi do
 
     expect(logger).to receive(:info).with("GET #{usuario_url}: HTTP 404")
 
-    described_class.new(api_url, logger:).registrado?('telegram', 141_733_544)
+    described_class.new(api_url, logger:).registrado?(141_733_544)
   end
 
   it 'registra la cuenta enviando a la API su id de Telegram y su mail' do

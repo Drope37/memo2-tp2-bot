@@ -8,8 +8,8 @@ class ConectorApi
     @logger = logger
   end
 
-  def registrado?(plataforma, user_id)
-    url = "#{@api_url}/usuarios/#{plataforma}/#{user_id}"
+  def registrado?(telegram_id)
+    url = "#{@api_url}/usuarios/telegram/#{telegram_id}"
     response = Faraday.get(url)
     @logger.info("GET #{url}: HTTP #{response.status}")
 
