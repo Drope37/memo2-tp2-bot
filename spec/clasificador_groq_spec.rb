@@ -15,4 +15,11 @@ describe ClasificadorGroq do
     expect(clasificador.intencion('¿qué hay de nuevo esta semana?')).to eq :novedades_semanales
     expect(pedido).to have_been_requested
   end
+
+  it 'toma como otra cosa cualquier respuesta de Groq que no sea una intención habilitada' do
+    stub_request(:post, groq_url)
+      .to_return(status: 200, body: { choices: [{ message: { content: 'Sí, hoy llueve a la tarde.' } }] }.to_json)
+
+    expect(clasificador.intencion('¿va a llover hoy?')).to eq :otra
+  end
 end

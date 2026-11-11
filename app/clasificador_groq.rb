@@ -11,7 +11,8 @@ class ClasificadorGroq
 
   def intencion(texto)
     cuerpo = { model: @modelo, messages: [{ role: 'user', content: texto }] }
-    Faraday.post(URL, cuerpo.to_json, 'Content-Type' => 'application/json', 'Authorization' => "Bearer #{@api_key}")
-    :novedades_semanales
+    respuesta = Faraday.post(URL, cuerpo.to_json, 'Content-Type' => 'application/json', 'Authorization' => "Bearer #{@api_key}")
+    etiqueta = JSON.parse(respuesta.body).dig('choices', 0, 'message', 'content')
+    etiqueta == 'novedades_semanales' ? :novedades_semanales : :otra
   end
 end
