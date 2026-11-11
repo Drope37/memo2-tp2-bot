@@ -18,7 +18,7 @@ class Routes
   end
 
   on_message '/start' do |bot, message|
-    bot.api.send_message(chat_id: message.chat.id, text: "Hola, #{message.from.first_name}")
+    saludar(bot, message, "Hola, #{message.from.first_name}")
   end
 
   on_message '/stop' do |bot, message|
