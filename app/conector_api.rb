@@ -9,14 +9,12 @@ class ConectorApi
   end
 
   def registrado?(telegram_id)
-    url = "#{@api_url}/usuarios/telegram/#{telegram_id}"
+    url = "#{@api_url}/usuarios?telegram_id=#{telegram_id}"
     response = Faraday.get(url)
     @logger.info("GET #{url}: HTTP #{response.status}")
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al consultar la cuenta" unless response.status == 200
 
-    return true if response.status == 200
-    return false if response.status == 404
-
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al consultar la cuenta"
+    JSON.parse(response.body).any?
   end
 
   def registrar(telegram_id, email)

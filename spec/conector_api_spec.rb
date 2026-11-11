@@ -4,17 +4,17 @@ require_relative '../app/conector_api'
 
 describe ConectorApi do
   let(:api_url) { 'http://fake_url.com' }
-  let(:usuario_url) { "#{api_url}/usuarios/telegram/141733544" } # URL de ejemplo para el usuario con ID 141733544
+  let(:usuario_url) { "#{api_url}/usuarios?telegram_id=141733544" } # URL de ejemplo para el usuario con ID 141733544
   let(:conector_api) { described_class.new(api_url) }
 
-  it 'indica que la cuenta no esta registrada si la API responde 404' do
-    stub_request(:get, usuario_url).to_return(status: 404)
+  it 'indica que la cuenta no esta registrada si la API no devuelve usuarios' do
+    stub_request(:get, usuario_url).to_return(status: 200, body: '[]')
 
     expect(conector_api.registrado?(141_733_544)).to be false
   end
 
-  it 'indica que la cuenta esta registrada si la API responde 200' do
-    stub_request(:get, usuario_url).to_return(status: 200, body: '{"id": 141733544, "email": "user@example.com"}')
+  it 'indica que la cuenta esta registrada si la API devuelve su usuario' do
+    stub_request(:get, usuario_url).to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'user@example.com' }].to_json)
 
     expect(conector_api.registrado?(141_733_544)).to be true
   end
@@ -28,9 +28,9 @@ describe ConectorApi do
 
   it 'loguea cada consulta a la API con el código de respuesta' do
     logger = instance_double(SemanticLogger::Logger)
-    stub_request(:get, usuario_url).to_return(status: 404)
+    stub_request(:get, usuario_url).to_return(status: 200, body: '[]')
 
-    expect(logger).to receive(:info).with("GET #{usuario_url}: HTTP 404")
+    expect(logger).to receive(:info).with("GET #{usuario_url}: HTTP 200")
 
     described_class.new(api_url, logger:).registrado?(141_733_544)
   end

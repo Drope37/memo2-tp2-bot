@@ -73,9 +73,9 @@ describe 'BotClient' do
 
     it 'pide el mail a una cuenta nueva que inicia la conversación' do
       token = 'fake_token'
-      user_url = 'https://api.test/usuarios/telegram/141733544'
+      user_url = 'https://api.test/usuarios?telegram_id=141733544'
 
-      stub_request(:get, user_url).to_return(status: 404)
+      stub_request(:get, user_url).to_return(status: 200, body: '[]')
 
       when_i_send_text(token, 'hola')
       envio = then_i_get_text(token, '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.')
@@ -87,7 +87,7 @@ describe 'BotClient' do
 
     it 'pide el mail a una cuenta nueva que manda /start' do
       token = 'fake_token'
-      stub_request(:get, 'https://api.test/usuarios/telegram/141733544').to_return(status: 404)
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_text(token, '/start')
       envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
@@ -99,8 +99,8 @@ describe 'BotClient' do
 
     it 'saluda por su nombre a una cuenta registrada que manda /start' do
       token = 'fake_token'
-      stub_request(:get, 'https://api.test/usuarios/telegram/141733544')
-        .to_return(status: 200, body: { telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
+        .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
 
       when_i_send_text(token, '/start')
       envio = then_i_get_text(token, 'Hola, Emilio')
@@ -112,7 +112,7 @@ describe 'BotClient' do
 
     it 'pide el mail a una cuenta nueva que saluda con otras palabras' do
       token = 'fake_token'
-      stub_request(:get, 'https://api.test/usuarios/telegram/141733544').to_return(status: 404)
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_text(token, 'Hola, quiero usar FiuFlix')
       envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
@@ -124,8 +124,8 @@ describe 'BotClient' do
 
     it 'saluda por su nombre a una cuenta registrada que dice Hola' do
       token = 'fake_token'
-      stub_request(:get, 'https://api.test/usuarios/telegram/141733544')
-        .to_return(status: 200, body: { telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
+        .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
 
       when_i_send_text(token, 'Hola')
       envio = then_i_get_text(token, 'Hola, Emilio')
@@ -137,7 +137,7 @@ describe 'BotClient' do
 
     it 'pide el mail a una cuenta nueva que manda cualquier otra cosa' do
       token = 'fake_token'
-      stub_request(:get, 'https://api.test/usuarios/telegram/141733544').to_return(status: 404)
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_text(token, 'quiero ver algo')
       envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
@@ -149,8 +149,8 @@ describe 'BotClient' do
 
     it 'avisa a una cuenta registrada que no entiende el mensaje' do
       token = 'fake_token'
-      stub_request(:get, 'https://api.test/usuarios/telegram/141733544')
-        .to_return(status: 200, body: { telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
+        .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
 
       when_i_send_text(token, 'quiero ver algo')
       envio = then_i_get_text(token, 'Uh? No te entiendo! Me repetis la pregunta?')
@@ -162,7 +162,7 @@ describe 'BotClient' do
 
     it 'pide el mail a una cuenta nueva que manda algo que no es texto' do
       token = 'fake_token'
-      stub_request(:get, 'https://api.test/usuarios/telegram/141733544').to_return(status: 404)
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_sticker(token)
       envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
@@ -202,7 +202,7 @@ describe 'BotClient' do
 
     it 'avisa que hubo un problema técnico si la API falla al consultar la cuenta' do
       token = 'fake_token'
-      stub_request(:get, 'https://api.test/usuarios/telegram/141733544').to_return(status: 500)
+      stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 500)
 
       when_i_send_text(token, 'hola')
       envio = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
