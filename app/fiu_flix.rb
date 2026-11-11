@@ -1,8 +1,9 @@
 require_relative 'errores'
 
 class FiuFlix
-  def initialize(conector_api)
+  def initialize(conector_api, clasificador: nil)
     @conector_api = conector_api
+    @clasificador = clasificador
   end
 
   def necesita_mail?(user_id)
@@ -18,5 +19,9 @@ class FiuFlix
 
   def novedades_semanales(telegram_id)
     @conector_api.novedades_semanales(telegram_id)
+  end
+
+  def interpretar(texto)
+    @clasificador.intencion(texto)
   end
 end

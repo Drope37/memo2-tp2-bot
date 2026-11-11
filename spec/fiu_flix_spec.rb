@@ -1,6 +1,7 @@
 require 'spec_helper'
 require_relative '../app/fiu_flix'
 require_relative '../app/conector_api'
+require_relative '../app/clasificador_groq'
 
 describe FiuFlix do
   it 'pide el mail a una cuenta no registrada' do
@@ -53,5 +54,13 @@ describe FiuFlix do
     allow(conector_api).to receive(:novedades_semanales).with(141_733_544).and_return(novedades)
 
     expect(described_class.new(conector_api).novedades_semanales(141_733_544)).to eq novedades
+  end
+
+  it 'interpreta el pedido del usuario con el clasificador' do
+    clasificador = instance_double(ClasificadorGroq)
+    allow(clasificador).to receive(:intencion).with('¿qué hay de nuevo esta semana?').and_return(:novedades_semanales)
+    fiu_flix = described_class.new(instance_double(ConectorApi), clasificador:)
+
+    expect(fiu_flix.interpretar('¿qué hay de nuevo esta semana?')).to eq :novedades_semanales
   end
 end
