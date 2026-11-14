@@ -29,6 +29,8 @@ class FiuFlix
     @conector_api.calificaciones_pendientes.each do |pendiente|
       yield pendiente
       @conector_api.marcar_calificacion_preguntada(pendiente['id'])
+    rescue PreguntaFallidaError
+      next
     end
   end
 end

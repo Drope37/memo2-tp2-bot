@@ -15,3 +15,6 @@ end
 
 class ErrorDeClasificador < StandardError
 end
+
+class PreguntaFallidaError < StandardError
+end

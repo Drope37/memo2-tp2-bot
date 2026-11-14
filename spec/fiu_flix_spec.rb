@@ -95,4 +95,16 @@ describe FiuFlix do
     expect { described_class.new(conector_api).preguntar_calificaciones_pendientes(&pregunta_que_falla) }
       .to raise_error(StandardError, 'falló el envío de la pregunta')
   end
+
+  it 'sigue con la siguiente pendiente si falla la pregunta de una' do
+    matrix = { 'id' => 1, 'telegram_id' => 141_733_544, 'imdb_id' => 'tt0133093', 'titulo' => 'Matrix' }
+    duro_de_matar = { 'id' => 2, 'telegram_id' => 141_733_544, 'imdb_id' => 'tt0095016', 'titulo' => 'Duro de matar' }
+    conector_api = instance_double(ConectorApi)
+    allow(conector_api).to receive(:calificaciones_pendientes).and_return([matrix, duro_de_matar])
+    preguntar = proc { |pendiente| raise PreguntaFallidaError if pendiente['titulo'] == 'Matrix' }
+
+    expect(conector_api).to receive(:marcar_calificacion_preguntada).with(2)
+
+    described_class.new(conector_api).preguntar_calificaciones_pendientes(&preguntar)
+  end
 end
