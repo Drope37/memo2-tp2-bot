@@ -411,7 +411,7 @@ describe 'BotClient' do
     end
 
     it 'pregunta qué le pareció una película pendiente, con botones del 1 al 5, y avisa a la API que ya preguntó',
-       skip: 'en desarrollo'do
+       skip: 'en desarrollo' do
       token = 'fake_token'
       when_api_has_pending_ratings([{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }])
       aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/1').with(body: { preguntada: true }.to_json).to_return(status: 200)
