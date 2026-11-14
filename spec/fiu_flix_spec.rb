@@ -63,4 +63,13 @@ describe FiuFlix do
 
     expect(fiu_flix.interpretar('¿qué hay de nuevo esta semana?')).to eq :novedades_semanales
   end
+
+  it 'le pasa cada calificación pendiente de la API para que la pregunte' do
+    pendiente = { 'id' => 1, 'telegram_id' => 141_733_544, 'imdb_id' => 'tt0133093', 'titulo' => 'Matrix' }
+    conector_api = instance_double(ConectorApi)
+    allow(conector_api).to receive(:calificaciones_pendientes).and_return([pendiente])
+
+    expect { |preguntar| described_class.new(conector_api).preguntar_calificaciones_pendientes(&preguntar) }
+      .to yield_successive_args(pendiente)
+  end
 end

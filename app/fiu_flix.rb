@@ -24,4 +24,8 @@ class FiuFlix
   def interpretar(texto)
     @clasificador.intencion(texto)
   end
+
+  def preguntar_calificaciones_pendientes(&)
+    @conector_api.calificaciones_pendientes.each(&)
+  end
 end

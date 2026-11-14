@@ -35,6 +35,8 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
+  def calificaciones_pendientes; end
+
   private
 
   def mail_ya_registrado?(response)

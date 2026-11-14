@@ -49,6 +49,19 @@ def when_groq_answers(content)
     .to_return(status: 200, body: { choices: [{ message: { content: } }] }.to_json)
 end
 
+def when_api_has_pending_ratings(pendientes)
+  stub_request(:get, 'https://api.test/calificaciones/pendientes').to_return(status: 200, body: pendientes.to_json)
+end
+
+def then_i_get_rating_question(token, message_text, imdb_id)
+  botones = (1..5).map { |puntaje| { text: puntaje.to_s, callback_data: "calificar:#{imdb_id}:#{puntaje}" } }
+  body = { ok: true, result: { message_id: 12, date: 1_557_782_999, chat: { id: 141_733_544, type: 'private' }, text: message_text } }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(body: { 'chat_id' => '141733544', 'text' => message_text, 'reply_markup' => { inline_keyboard: [botones] }.to_json })
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
 describe 'BotClient' do
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
@@ -389,6 +402,25 @@ describe 'BotClient' do
       BotClient.new(token).run_once
 
       expect(envio).to have_been_requested
+    end
+  end
+
+  describe 'calificar película' do
+    before :each do
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
+    end
+
+    it 'pregunta qué le pareció una película pendiente, con botones del 1 al 5, y avisa a la API que ya preguntó',
+       skip: 'en desarrollo'do
+      token = 'fake_token'
+      when_api_has_pending_ratings([{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }])
+      aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/1').with(body: { preguntada: true }.to_json).to_return(status: 200)
+      envio = then_i_get_rating_question(token, '¿Qué te pareció Matrix?', 'tt0133093')
+
+      BotClient.new(token).preguntar_calificaciones_pendientes
+
+      expect(envio).to have_been_requested
+      expect(aviso).to have_been_requested
     end
   end
 end
