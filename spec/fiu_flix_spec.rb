@@ -68,8 +68,19 @@ describe FiuFlix do
     pendiente = { 'id' => 1, 'telegram_id' => 141_733_544, 'imdb_id' => 'tt0133093', 'titulo' => 'Matrix' }
     conector_api = instance_double(ConectorApi)
     allow(conector_api).to receive(:calificaciones_pendientes).and_return([pendiente])
+    allow(conector_api).to receive(:marcar_calificacion_preguntada)
 
     expect { |preguntar| described_class.new(conector_api).preguntar_calificaciones_pendientes(&preguntar) }
       .to yield_successive_args(pendiente)
+  end
+
+  it 'avisa a la API que preguntó cada calificación pendiente' do
+    pendiente = { 'id' => 1, 'telegram_id' => 141_733_544, 'imdb_id' => 'tt0133093', 'titulo' => 'Matrix' }
+    conector_api = instance_double(ConectorApi)
+    allow(conector_api).to receive(:calificaciones_pendientes).and_return([pendiente])
+
+    expect(conector_api).to receive(:marcar_calificacion_preguntada).with(1)
+
+    described_class.new(conector_api).preguntar_calificaciones_pendientes { |_pendiente| nil }
   end
 end

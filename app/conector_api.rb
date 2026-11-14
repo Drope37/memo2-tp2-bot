@@ -37,6 +37,8 @@ class ConectorApi
 
   def calificaciones_pendientes; end
 
+  def marcar_calificacion_preguntada(id); end
+
   private
 
   def mail_ya_registrado?(response)

@@ -25,7 +25,10 @@ class FiuFlix
     @clasificador.intencion(texto)
   end
 
-  def preguntar_calificaciones_pendientes(&)
-    @conector_api.calificaciones_pendientes.each(&)
+  def preguntar_calificaciones_pendientes
+    @conector_api.calificaciones_pendientes.each do |pendiente|
+      yield pendiente
+      @conector_api.marcar_calificacion_preguntada(pendiente['id'])
+    end
   end
 end
