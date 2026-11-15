@@ -161,4 +161,11 @@ describe ConectorApi do
 
     described_class.new(api_url, logger:).calificar(141_733_544, 'tt0133093', 4)
   end
+
+  it 'lanza ErrorDeApi si la API no registra la calificación' do
+    stub_request(:post, "#{api_url}/calificaciones").to_return(status: 500)
+
+    expect { conector_api.calificar(141_733_544, 'tt0133093', 4) }
+      .to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al registrar la calificación')
+  end
 end
