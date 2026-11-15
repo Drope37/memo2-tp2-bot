@@ -135,4 +135,11 @@ describe ConectorApi do
 
     described_class.new(api_url, logger:).marcar_calificacion_preguntada(1)
   end
+
+  it 'lanza ErrorDeApi si la API no acepta el aviso de calificación preguntada' do
+    stub_request(:patch, "#{api_url}/calificaciones/pendientes/1").to_return(status: 404)
+
+    expect { conector_api.marcar_calificacion_preguntada(1) }
+      .to raise_error(ErrorDeApi, 'La API respondió HTTP 404 al marcar como preguntada la calificación pendiente')
+  end
 end

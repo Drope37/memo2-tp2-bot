@@ -48,6 +48,7 @@ class ConectorApi
     url = "#{@api_url}/calificaciones/pendientes/#{id}"
     response = Faraday.patch(url, { preguntada: true }.to_json, 'Content-Type' => 'application/json')
     @logger.info("PATCH #{url}: HTTP #{response.status}")
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al marcar como preguntada la calificación pendiente" unless response.status == 200
   end
 
   private
