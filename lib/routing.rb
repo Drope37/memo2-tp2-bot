@@ -2,6 +2,7 @@ module Routing
   @message_handlers = {}
   @regex_message_handlers = {}
   @callback_query_handlers = {}
+  @callback_data_handlers = {}
   @callback_location_handler = nil
 
   DEFAULT = '_default_handler_'.freeze
@@ -16,6 +17,10 @@ module Routing
 
   def self.callback_query_handlers
     @callback_query_handlers
+  end
+
+  def self.callback_data_handlers
+    @callback_data_handlers
   end
 
   def self.callback_location_handler
@@ -50,6 +55,10 @@ module Routing
       Routing.regex_message_handlers[expected_message_regex] = block
     end
 
+    def on_callback_data_pattern(expected_data_regex, &block)
+      Routing.callback_data_handlers[expected_data_regex] = block
+    end
+
     def on_response_to(expected_message, &block)
       Routing.callback_query_handlers[expected_message] = block
     end
@@ -79,14 +88,20 @@ module Routing
   end
 
   def find_regex_handler_for(message)
-    message_text = message.text
-    regex, handler = Routing.regex_message_handlers.find do |regex, _block|
+    message_text, handlers = texto_y_handlers_para(message)
+    regex, handler = handlers.find do |regex, _block|
       message_text =~ regex
     end
     return unless handler
 
     matches = message_text.match(regex)
     [handler, matches.named_captures]
+  end
+
+  def texto_y_handlers_para(message)
+    return [message.data, Routing.callback_data_handlers] if message.is_a?(Telegram::Bot::Types::CallbackQuery)
+
+    [message.text, Routing.regex_message_handlers]
   end
 
   def default_handler(message)

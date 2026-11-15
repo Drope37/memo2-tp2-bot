@@ -89,6 +89,13 @@ class Routes
     saludar(bot, message, "Hola, #{message.from.first_name}")
   end
 
+  on_callback_data_pattern(/\Acalificar:(?<imdb_id>[^:]+):(?<puntaje>[1-5])\z/) do |bot, callback, args|
+    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
+    calificacion = fiu_flix.calificar(callback.message.chat.id, args['imdb_id'], args['puntaje'].to_i)
+    bot.api.send_message(chat_id: callback.message.chat.id, text: "¡Gracias! Registré tu calificación de #{calificacion['titulo']}: #{args['puntaje']}.")
+    bot.api.answer_callback_query(callback_query_id: callback.id)
+  end
+
   on_message 'novedades' do |bot, message|
     mostrar_novedades(bot, message)
   end

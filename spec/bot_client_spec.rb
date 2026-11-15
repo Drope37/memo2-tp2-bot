@@ -470,7 +470,7 @@ describe 'BotClient' do
       expect { BotClient.new(token).preguntar_calificaciones_pendientes }.not_to raise_error
     end
 
-    it 'registra la calificación que elige el usuario con un botón y se la confirma', skip: 'en desarrollo' do
+    it 'registra la calificación que elige el usuario con un botón y se la confirma' do
       token = 'fake_token'
       when_i_tap_button(token, 'calificar:tt0133093:4')
       calificacion = stub_request(:post, 'https://api.test/calificaciones')
