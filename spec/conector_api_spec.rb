@@ -152,4 +152,13 @@ describe ConectorApi do
     expect(conector_api.calificar(141_733_544, 'tt0133093', 4))
       .to eq('telegram_id' => 141_733_544, 'imdb_id' => 'tt0133093', 'puntaje' => 4, 'titulo' => 'Matrix')
   end
+
+  it 'loguea el registro de la calificación con el código de respuesta' do
+    logger = instance_double(SemanticLogger::Logger)
+    stub_request(:post, "#{api_url}/calificaciones").to_return(status: 201, body: '{}')
+
+    expect(logger).to receive(:info).with("POST #{api_url}/calificaciones: HTTP 201")
+
+    described_class.new(api_url, logger:).calificar(141_733_544, 'tt0133093', 4)
+  end
 end

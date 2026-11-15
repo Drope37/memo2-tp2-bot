@@ -52,7 +52,9 @@ class ConectorApi
   end
 
   def calificar(telegram_id, imdb_id, puntaje)
-    response = Faraday.post("#{@api_url}/calificaciones", { telegram_id:, imdb_id:, puntaje: }.to_json, 'Content-Type' => 'application/json')
+    url = "#{@api_url}/calificaciones"
+    response = Faraday.post(url, { telegram_id:, imdb_id:, puntaje: }.to_json, 'Content-Type' => 'application/json')
+    @logger.info("POST #{url}: HTTP #{response.status}")
     JSON.parse(response.body)
   end
 
