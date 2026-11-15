@@ -107,4 +107,12 @@ describe FiuFlix do
 
     described_class.new(conector_api).preguntar_calificaciones_pendientes(&preguntar)
   end
+
+  it 'registra en la API la calificación que eligió el usuario' do
+    conector_api = instance_double(ConectorApi)
+    calificacion = { 'imdb_id' => 'tt0133093', 'puntaje' => 4, 'titulo' => 'Matrix' }
+    allow(conector_api).to receive(:calificar).with(141_733_544, 'tt0133093', 4).and_return(calificacion)
+
+    expect(described_class.new(conector_api).calificar(141_733_544, 'tt0133093', 4)).to eq calificacion
+  end
 end

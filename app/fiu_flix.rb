@@ -25,6 +25,10 @@ class FiuFlix
     @clasificador.intencion(texto)
   end
 
+  def calificar(telegram_id, imdb_id, puntaje)
+    @conector_api.calificar(telegram_id, imdb_id, puntaje)
+  end
+
   def preguntar_calificaciones_pendientes
     @conector_api.calificaciones_pendientes.each do |pendiente|
       yield pendiente
