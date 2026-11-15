@@ -45,7 +45,9 @@ class ConectorApi
   end
 
   def marcar_calificacion_preguntada(id)
-    Faraday.patch("#{@api_url}/calificaciones/pendientes/#{id}", { preguntada: true }.to_json, 'Content-Type' => 'application/json')
+    url = "#{@api_url}/calificaciones/pendientes/#{id}"
+    response = Faraday.patch(url, { preguntada: true }.to_json, 'Content-Type' => 'application/json')
+    @logger.info("PATCH #{url}: HTTP #{response.status}")
   end
 
   private

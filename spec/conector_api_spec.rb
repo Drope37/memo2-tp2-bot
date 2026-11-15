@@ -126,4 +126,13 @@ describe ConectorApi do
 
     expect(aviso).to have_been_requested
   end
+
+  it 'loguea el aviso de calificación preguntada con el código de respuesta' do
+    logger = instance_double(SemanticLogger::Logger)
+    stub_request(:patch, "#{api_url}/calificaciones/pendientes/1").to_return(status: 200)
+
+    expect(logger).to receive(:info).with("PATCH #{api_url}/calificaciones/pendientes/1: HTTP 200")
+
+    described_class.new(api_url, logger:).marcar_calificacion_preguntada(1)
+  end
 end
