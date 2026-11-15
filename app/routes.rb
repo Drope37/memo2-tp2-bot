@@ -24,6 +24,9 @@ class Routes
     end
     teclado = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [botones])
     bot.api.send_message(chat_id: pendiente['telegram_id'], text: "¿Qué te pareció #{pendiente['titulo']}?", reply_markup: teclado)
+  rescue Telegram::Bot::Exceptions::ResponseError => e
+    SemanticLogger['Routes'].error("No se pudo preguntar la calificación pendiente #{pendiente['id']}: #{e.message}")
+    raise PreguntaFallidaError
   end
 
   def self.intencion_de(message)

@@ -62,6 +62,14 @@ def then_i_get_rating_question(token, message_text, imdb_id)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def then_telegram_rejects_message(token, message_text)
+  body = { ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(body: hash_including('text' => message_text))
+    .to_return(status: 403, body: body.to_json)
+end
+
 describe 'BotClient' do
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
@@ -420,6 +428,21 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
       expect(aviso).to have_been_requested
+    end
+
+    it 'sigue con la siguiente pendiente si Telegram rechaza la pregunta de una' do
+      token = 'fake_token'
+      when_api_has_pending_ratings([{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' },
+                                    { id: 2, telegram_id: 141_733_544, imdb_id: 'tt0120338', titulo: 'Titanic' }])
+      then_telegram_rejects_message(token, '¿Qué te pareció Matrix?')
+      then_i_get_rating_question(token, '¿Qué te pareció Titanic?', 'tt0120338')
+      aviso_de_matrix = stub_request(:patch, 'https://api.test/calificaciones/pendientes/1')
+      aviso_de_titanic = stub_request(:patch, 'https://api.test/calificaciones/pendientes/2').to_return(status: 200)
+
+      BotClient.new(token).preguntar_calificaciones_pendientes
+
+      expect(aviso_de_titanic).to have_been_requested
+      expect(aviso_de_matrix).not_to have_been_requested
     end
   end
 end
