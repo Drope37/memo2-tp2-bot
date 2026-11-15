@@ -39,6 +39,8 @@ class ConectorApi
     url = "#{@api_url}/calificaciones/pendientes"
     response = Faraday.get(url)
     @logger.info("GET #{url}: HTTP #{response.status}")
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir las calificaciones pendientes" unless response.status == 200
+
     JSON.parse(response.body)
   end
 

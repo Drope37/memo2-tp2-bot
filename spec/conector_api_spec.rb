@@ -109,4 +109,11 @@ describe ConectorApi do
 
     described_class.new(api_url, logger:).calificaciones_pendientes
   end
+
+  it 'lanza ErrorDeApi si la API no da las calificaciones pendientes' do
+    stub_request(:get, "#{api_url}/calificaciones/pendientes").to_return(status: 500)
+
+    expect { conector_api.calificaciones_pendientes }
+      .to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al pedir las calificaciones pendientes')
+  end
 end
