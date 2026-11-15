@@ -444,5 +444,12 @@ describe 'BotClient' do
       expect(aviso_de_titanic).to have_been_requested
       expect(aviso_de_matrix).not_to have_been_requested
     end
+
+    it 'no se cae si la API no da las calificaciones pendientes' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/calificaciones/pendientes').to_return(status: 500)
+
+      expect { BotClient.new(token).preguntar_calificaciones_pendientes }.not_to raise_error
+    end
   end
 end
