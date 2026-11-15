@@ -40,6 +40,13 @@ class BotClient
     end
   end
 
+  def preguntar_calificaciones_pendientes
+    run_client do |bot|
+      fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
+      fiu_flix.preguntar_calificaciones_pendientes { |pendiente| Routes.preguntar_calificacion(bot, pendiente) }
+    end
+  end
+
   private
 
   def run_client(&block)

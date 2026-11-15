@@ -410,8 +410,7 @@ describe 'BotClient' do
       stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
     end
 
-    it 'pregunta qué le pareció una película pendiente, con botones del 1 al 5, y avisa a la API que ya preguntó',
-       skip: 'en desarrollo' do
+    it 'pregunta qué le pareció una película pendiente, con botones del 1 al 5, y avisa a la API que ya preguntó' do
       token = 'fake_token'
       when_api_has_pending_ratings([{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }])
       aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/1').with(body: { preguntada: true }.to_json).to_return(status: 200)

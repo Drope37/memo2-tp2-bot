@@ -18,6 +18,14 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
   end
 
+  def self.preguntar_calificacion(bot, pendiente)
+    botones = (1..5).map do |puntaje|
+      Telegram::Bot::Types::InlineKeyboardButton.new(text: puntaje.to_s, callback_data: "calificar:#{pendiente['imdb_id']}:#{puntaje}")
+    end
+    teclado = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [botones])
+    bot.api.send_message(chat_id: pendiente['telegram_id'], text: "¿Qué te pareció #{pendiente['titulo']}?", reply_markup: teclado)
+  end
+
   def self.intencion_de(message)
     return :otra if message.text.nil?
 
