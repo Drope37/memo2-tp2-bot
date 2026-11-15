@@ -36,7 +36,9 @@ class ConectorApi
   end
 
   def calificaciones_pendientes
-    response = Faraday.get("#{@api_url}/calificaciones/pendientes")
+    url = "#{@api_url}/calificaciones/pendientes"
+    response = Faraday.get(url)
+    @logger.info("GET #{url}: HTTP #{response.status}")
     JSON.parse(response.body)
   end
 

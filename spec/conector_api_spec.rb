@@ -100,4 +100,13 @@ describe ConectorApi do
     expect(conector_api.calificaciones_pendientes)
       .to eq [{ 'id' => 1, 'telegram_id' => 141_733_544, 'imdb_id' => 'tt0133093', 'titulo' => 'Matrix' }]
   end
+
+  it 'loguea el pedido de calificaciones pendientes con el código de respuesta' do
+    logger = instance_double(SemanticLogger::Logger)
+    stub_request(:get, "#{api_url}/calificaciones/pendientes").to_return(status: 200, body: '[]')
+
+    expect(logger).to receive(:info).with("GET #{api_url}/calificaciones/pendientes: HTTP 200")
+
+    described_class.new(api_url, logger:).calificaciones_pendientes
+  end
 end
