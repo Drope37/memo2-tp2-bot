@@ -116,4 +116,14 @@ describe ConectorApi do
     expect { conector_api.calificaciones_pendientes }
       .to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al pedir las calificaciones pendientes')
   end
+
+  it 'avisa a la API que preguntó la calificación pendiente' do
+    aviso = stub_request(:patch, "#{api_url}/calificaciones/pendientes/1")
+            .with(body: { preguntada: true }.to_json, headers: { 'Content-Type' => 'application/json' })
+            .to_return(status: 200)
+
+    conector_api.marcar_calificacion_preguntada(1)
+
+    expect(aviso).to have_been_requested
+  end
 end
