@@ -142,4 +142,14 @@ describe ConectorApi do
     expect { conector_api.marcar_calificacion_preguntada(1) }
       .to raise_error(ErrorDeApi, 'La API respondió HTTP 404 al marcar como preguntada la calificación pendiente')
   end
+
+  it 'registra en la API la calificación y devuelve lo que la API registró' do
+    respuesta = { telegram_id: 141_733_544, imdb_id: 'tt0133093', puntaje: 4, titulo: 'Matrix' }
+    stub_request(:post, "#{api_url}/calificaciones")
+      .with(body: { telegram_id: 141_733_544, imdb_id: 'tt0133093', puntaje: 4 }.to_json, headers: { 'Content-Type' => 'application/json' })
+      .to_return(status: 201, body: respuesta.to_json)
+
+    expect(conector_api.calificar(141_733_544, 'tt0133093', 4))
+      .to eq('telegram_id' => 141_733_544, 'imdb_id' => 'tt0133093', 'puntaje' => 4, 'titulo' => 'Matrix')
+  end
 end

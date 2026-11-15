@@ -51,6 +51,11 @@ class ConectorApi
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al marcar como preguntada la calificación pendiente" unless response.status == 200
   end
 
+  def calificar(telegram_id, imdb_id, puntaje)
+    response = Faraday.post("#{@api_url}/calificaciones", { telegram_id:, imdb_id:, puntaje: }.to_json, 'Content-Type' => 'application/json')
+    JSON.parse(response.body)
+  end
+
   private
 
   def mail_ya_registrado?(response)
