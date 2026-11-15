@@ -483,5 +483,17 @@ describe 'BotClient' do
 
       expect([calificacion, envio, respuesta_al_boton]).to all(have_been_requested)
     end
+
+    it 'avisa que hubo un problema técnico si la API falla al registrar la calificación' do
+      token = 'fake_token'
+      when_i_tap_button(token, 'calificar:tt0133093:4')
+      stub_request(:post, 'https://api.test/calificaciones').to_return(status: 500)
+      envio = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([envio, respuesta_al_boton]).to all(have_been_requested)
+    end
   end
 end

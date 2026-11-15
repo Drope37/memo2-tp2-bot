@@ -93,6 +93,9 @@ class Routes
     fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
     calificacion = fiu_flix.calificar(callback.message.chat.id, args['imdb_id'], args['puntaje'].to_i)
     bot.api.send_message(chat_id: callback.message.chat.id, text: "¡Gracias! Registré tu calificación de #{calificacion['titulo']}: #{args['puntaje']}.")
+  rescue ErrorDeApi
+    bot.api.send_message(chat_id: callback.message.chat.id, text: MENSAJE_ERROR_TECNICO)
+  ensure
     bot.api.answer_callback_query(callback_query_id: callback.id)
   end
 
