@@ -62,6 +62,24 @@ def then_i_get_rating_question(token, message_text, imdb_id)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def when_i_tap_button(token, callback_data)
+  body = { ok: true, result: [{ update_id: 693_981_720,
+                                callback_query: { id: '4382bfdwdsb323b2d9',
+                                                  from: { id: 141_733_544, is_bot: false, first_name: 'Emilio', username: 'egutter' },
+                                                  message: { message_id: 12, date: 1_557_782_999, chat: { id: 141_733_544, type: 'private' },
+                                                             text: '¿Qué te pareció Matrix?' },
+                                                  chat_instance: '2202426541398785', data: callback_data } }] }
+
+  stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+    .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
+end
+
+def then_i_answer_the_button(token)
+  stub_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")
+    .with(body: { 'callback_query_id' => '4382bfdwdsb323b2d9' })
+    .to_return(status: 200, body: { ok: true, result: true }.to_json)
+end
+
 def then_telegram_rejects_message(token, message_text)
   body = { ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' }
 
@@ -450,6 +468,20 @@ describe 'BotClient' do
       stub_request(:get, 'https://api.test/calificaciones/pendientes').to_return(status: 500)
 
       expect { BotClient.new(token).preguntar_calificaciones_pendientes }.not_to raise_error
+    end
+
+    it 'registra la calificación que elige el usuario con un botón y se la confirma', skip: 'en desarrollo' do
+      token = 'fake_token'
+      when_i_tap_button(token, 'calificar:tt0133093:4')
+      calificacion = stub_request(:post, 'https://api.test/calificaciones')
+                     .with(body: { telegram_id: 141_733_544, imdb_id: 'tt0133093', puntaje: 4 }.to_json)
+                     .to_return(status: 201, body: { telegram_id: 141_733_544, imdb_id: 'tt0133093', puntaje: 4, titulo: 'Matrix' }.to_json)
+      envio = then_i_get_text(token, '¡Gracias! Registré tu calificación de Matrix: 4.')
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([calificacion, envio, respuesta_al_boton]).to all(have_been_requested)
     end
   end
 end
