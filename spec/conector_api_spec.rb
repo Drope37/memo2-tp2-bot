@@ -92,4 +92,12 @@ describe ConectorApi do
 
     expect { conector_api.registrar(141_733_544, 'juan@mail.com') }.to raise_error(MailYaRegistradoError)
   end
+
+  it 'pide a la API las calificaciones pendientes' do
+    pendientes = [{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }]
+    stub_request(:get, "#{api_url}/calificaciones/pendientes").to_return(status: 200, body: pendientes.to_json)
+
+    expect(conector_api.calificaciones_pendientes)
+      .to eq [{ 'id' => 1, 'telegram_id' => 141_733_544, 'imdb_id' => 'tt0133093', 'titulo' => 'Matrix' }]
+  end
 end

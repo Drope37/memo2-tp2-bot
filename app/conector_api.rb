@@ -35,7 +35,10 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
-  def calificaciones_pendientes; end
+  def calificaciones_pendientes
+    response = Faraday.get("#{@api_url}/calificaciones/pendientes")
+    JSON.parse(response.body)
+  end
 
   def marcar_calificacion_preguntada(id); end
 
