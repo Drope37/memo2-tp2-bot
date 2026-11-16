@@ -168,4 +168,15 @@ describe ConectorApi do
     expect { conector_api.calificar(141_733_544, 'tt0133093', 4) }
       .to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al registrar la calificación')
   end
+
+  it 'le pasa a la API el correlation id del mensaje que se está procesando' do
+    stub_request(:get, usuario_url).to_return(status: 200, body: '[]')
+    Thread.current[:cid] = 'cid:141733544-7'
+
+    conector_api.registrado?(141_733_544)
+
+    expect(a_request(:get, usuario_url).with(headers: { 'cid' => 'cid:141733544-7' })).to have_been_made
+  ensure
+    Thread.current[:cid] = nil
+  end
 end

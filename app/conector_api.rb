@@ -3,6 +3,8 @@ require 'semantic_logger'
 require_relative 'errores'
 
 class ConectorApi
+  CABECERA_CORRELATION_ID = 'cid'.freeze
+
   def initialize(api_url, logger: SemanticLogger['ConectorApi'])
     @api_url = api_url
     @logger = logger
@@ -10,7 +12,7 @@ class ConectorApi
 
   def registrado?(telegram_id)
     url = "#{@api_url}/usuarios?telegram_id=#{telegram_id}"
-    response = Faraday.get(url)
+    response = Faraday.get(url, nil, cabeceras)
     @logger.info("GET #{url}: HTTP #{response.status}")
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al consultar la cuenta" unless response.status == 200
 
@@ -19,7 +21,7 @@ class ConectorApi
 
   def registrar(telegram_id, email)
     url = "#{@api_url}/usuarios"
-    response = Faraday.post(url, { telegram_id:, email: }.to_json, 'Content-Type' => 'application/json')
+    response = Faraday.post(url, { telegram_id:, email: }.to_json, cabeceras)
     @logger.info("POST #{url}: HTTP #{response.status}")
 
     raise MailInvalidoError if response.status == 400
@@ -29,7 +31,8 @@ class ConectorApi
   end
 
   def novedades_semanales(telegram_id)
-    response = Faraday.get("#{@api_url}/novedades/semanales", { telegram_id: })
+    response = Faraday.get("#{@api_url}/novedades/semanales", { telegram_id: }, cabeceras)
+    @logger.info("GET #{@api_url}/novedades/semanales: HTTP #{response.status}")
     raise UsuarioNoRegistradoError if response.status == 403
 
     JSON.parse(response.body)
@@ -37,7 +40,7 @@ class ConectorApi
 
   def calificaciones_pendientes
     url = "#{@api_url}/calificaciones/pendientes"
-    response = Faraday.get(url)
+    response = Faraday.get(url, nil, cabeceras)
     @logger.info("GET #{url}: HTTP #{response.status}")
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir las calificaciones pendientes" unless response.status == 200
 
@@ -46,14 +49,14 @@ class ConectorApi
 
   def marcar_calificacion_preguntada(id)
     url = "#{@api_url}/calificaciones/pendientes/#{id}"
-    response = Faraday.patch(url, { preguntada: true }.to_json, 'Content-Type' => 'application/json')
+    response = Faraday.patch(url, { preguntada: true }.to_json, cabeceras)
     @logger.info("PATCH #{url}: HTTP #{response.status}")
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al marcar como preguntada la calificación pendiente" unless response.status == 200
   end
 
   def calificar(telegram_id, imdb_id, puntaje)
     url = "#{@api_url}/calificaciones"
-    response = Faraday.post(url, { telegram_id:, imdb_id:, puntaje: }.to_json, 'Content-Type' => 'application/json')
+    response = Faraday.post(url, { telegram_id:, imdb_id:, puntaje: }.to_json, cabeceras)
     @logger.info("POST #{url}: HTTP #{response.status}")
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al registrar la calificación" unless response.status == 201
 
@@ -66,5 +69,9 @@ class ConectorApi
     response.status == 409 && JSON.parse(response.body.to_s)['error'] == 'El mail ya está registrado'
   rescue JSON::ParserError
     false
+  end
+
+  def cabeceras
+    { 'Content-Type' => 'application/json', CABECERA_CORRELATION_ID => Thread.current[:cid] }.compact
   end
 end
