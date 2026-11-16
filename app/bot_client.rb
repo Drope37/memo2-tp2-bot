@@ -1,6 +1,7 @@
 require 'telegram/bot'
 require "#{File.dirname(__FILE__)}/../app/routes"
 require 'semantic_logger'
+require 'securerandom'
 
 class BotClient
   def initialize(token = ENV['TELEGRAM_TOKEN'], log_level = ENV['LOG_LEVEL'] || 'error', log_url = ENV['LOG_URL'])
@@ -41,12 +42,15 @@ class BotClient
   end
 
   def preguntar_calificaciones_pendientes
-    run_client do |bot|
-      fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
-      fiu_flix.preguntar_calificaciones_pendientes { |pendiente| Routes.preguntar_calificacion(bot, pendiente) }
+    Thread.current[:cid] = "cid:pendientes-#{SecureRandom.uuid}"
+    SemanticLogger.tagged(Thread.current[:cid]) do
+      run_client do |bot|
+        fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
+        fiu_flix.preguntar_calificaciones_pendientes { |pendiente| Routes.preguntar_calificacion(bot, pendiente) }
+      end
+    rescue ErrorDeApi => e
+      @logger.error "No se pudieron preguntar las calificaciones pendientes: #{e.message}"
     end
-  rescue ErrorDeApi => e
-    @logger.error "No se pudieron preguntar las calificaciones pendientes: #{e.message}"
   end
 
   private
