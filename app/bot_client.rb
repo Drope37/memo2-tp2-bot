@@ -62,8 +62,9 @@ class BotClient
   def handle_message(message, bot)
     Thread.current[:cid] = correlation_id_de(message)
     SemanticLogger.tagged(Thread.current[:cid]) do
-      @logger.debug "From: @#{message.from.username}, message: #{message.inspect}"
+      @logger.info "Mensaje recibido de #{message.from.id}"
       Routes.new.handle(bot, message)
+      @logger.info 'Mensaje respondido'
     rescue StandardError => e
       @logger.error "Error al procesar el mensaje: #{e.message}"
     end
