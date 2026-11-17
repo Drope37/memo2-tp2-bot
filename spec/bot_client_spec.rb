@@ -495,5 +495,12 @@ describe 'BotClient' do
 
       expect([envio, respuesta_al_boton]).to all(have_been_requested)
     end
+
+    it 'no se cae si la API no responde al pedir las calificaciones pendientes' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/calificaciones/pendientes').to_raise(Faraday::ConnectionFailed.new('API caída'))
+
+      expect { BotClient.new(token).preguntar_calificaciones_pendientes }.not_to raise_error
+    end
   end
 end

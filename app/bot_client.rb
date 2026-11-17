@@ -48,7 +48,7 @@ class BotClient
         fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
         fiu_flix.preguntar_calificaciones_pendientes { |pendiente| Routes.preguntar_calificacion(bot, pendiente) }
       end
-    rescue ErrorDeApi => e
+    rescue StandardError => e
       @logger.error "No se pudieron preguntar las calificaciones pendientes: #{e.message}"
     end
   end
