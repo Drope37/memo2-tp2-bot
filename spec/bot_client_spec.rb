@@ -517,7 +517,7 @@ describe 'BotClient' do
       expect(pregunta).to have_been_requested
     end
 
-    it 'avisa que ya calificó la película si vuelve a tocar un botón', skip: 'escenario 7 en desarrollo' do
+    it 'avisa que ya calificó la película si vuelve a tocar un botón' do
       token = 'fake_token'
       when_i_tap_button(token, 'calificar:tt0133093:2')
       stub_request(:post, 'https://api.test/calificaciones').to_return(status: 409, body: { error: 'La película ya fue calificada' }.to_json)

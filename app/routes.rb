@@ -18,12 +18,16 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
   end
 
+  def self.pregunta_de_calificacion(titulo) = "¿Qué te pareció #{titulo}?"
+
+  def self.titulo_de_la_pregunta(texto) = texto[/\A¿Qué te pareció (.+)\?\z/, 1]
+
   def self.preguntar_calificacion(bot, pendiente)
     botones = (1..5).map do |puntaje|
       Telegram::Bot::Types::InlineKeyboardButton.new(text: puntaje.to_s, callback_data: "calificar:#{pendiente['imdb_id']}:#{puntaje}")
     end
     teclado = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [botones])
-    bot.api.send_message(chat_id: pendiente['telegram_id'], text: "¿Qué te pareció #{pendiente['titulo']}?", reply_markup: teclado)
+    bot.api.send_message(chat_id: pendiente['telegram_id'], text: pregunta_de_calificacion(pendiente['titulo']), reply_markup: teclado)
   rescue Telegram::Bot::Exceptions::ResponseError => e
     SemanticLogger['Routes'].error("No se pudo preguntar la calificación pendiente #{pendiente['id']}: #{e.message}")
     raise PreguntaFallidaError
@@ -93,6 +97,8 @@ class Routes
     fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
     calificacion = fiu_flix.calificar(callback.message.chat.id, args['imdb_id'], args['puntaje'].to_i)
     bot.api.send_message(chat_id: callback.message.chat.id, text: "¡Gracias! Registré tu calificación de #{calificacion['titulo']}: #{args['puntaje']}.")
+  rescue PeliculaYaCalificadaError
+    bot.api.send_message(chat_id: callback.message.chat.id, text: "Ya calificaste #{titulo_de_la_pregunta(callback.message.text)}.")
   rescue ErrorDeApi
     bot.api.send_message(chat_id: callback.message.chat.id, text: MENSAJE_ERROR_TECNICO)
   ensure
