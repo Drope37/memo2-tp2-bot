@@ -563,4 +563,38 @@ describe 'BotClient' do
       expect([calificacion, confirmacion, respuesta_al_boton]).to all(have_been_requested)
     end
   end
+
+  describe 'calificar serie' do
+    before :each do
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
+    end
+
+    it 'pregunta por una serie con botones del 1 al 5 y marca la pendiente como preguntada' do
+      token = 'fake_token'
+      when_api_has_pending_ratings([{ id: 8, telegram_id: 141_733_544, imdb_id: 'tt5753856', titulo: 'Dark' }])
+      pregunta = then_i_get_rating_question(token, '¿Qué te pareció Dark?', 'tt5753856')
+      aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/8')
+              .with(body: { preguntada: true }.to_json)
+              .to_return(status: 200)
+
+      BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token))
+
+      expect(pregunta).to have_been_requested
+      expect(aviso).to have_been_requested
+    end
+
+    it 'envía la calificación de una serie y confirma el puntaje elegido' do
+      token = 'fake_token'
+      when_i_tap_button(token, 'calificar:tt5753856:4', texto_pregunta: '¿Qué te pareció Dark?')
+      calificacion = stub_request(:post, 'https://api.test/calificaciones')
+                     .with(body: { telegram_id: 141_733_544, imdb_id: 'tt5753856', puntaje: 4 }.to_json)
+                     .to_return(status: 201, body: { telegram_id: 141_733_544, imdb_id: 'tt5753856', puntaje: 4, titulo: 'Dark' }.to_json)
+      confirmacion = then_i_get_text(token, '¡Gracias! Registré tu calificación de Dark: 4.')
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([calificacion, confirmacion, respuesta_al_boton]).to all(have_been_requested)
+    end
+  end
 end
