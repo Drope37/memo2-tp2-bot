@@ -29,7 +29,7 @@ class BotClient
     @logger.info "Starting bot version:#{Version.current}"
     @logger.info "username is #{@username}"
     run_client do |bot|
-      bot.listen { |message| handle_message(message, bot) }
+      loop { atender_una_vuelta(bot) }
     rescue StandardError => e
       @logger.fatal e.message
     end
@@ -41,13 +41,16 @@ class BotClient
     end
   end
 
-  def preguntar_calificaciones_pendientes
+  def atender_una_vuelta(bot)
+    bot.fetch_updates { |message| handle_message(message, bot) }
+    preguntar_calificaciones_pendientes(bot)
+  end
+
+  def preguntar_calificaciones_pendientes(bot)
     Thread.current[:cid] = "cid:pendientes-#{SecureRandom.uuid}"
     SemanticLogger.tagged(Thread.current[:cid]) do
-      run_client do |bot|
-        fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
-        fiu_flix.preguntar_calificaciones_pendientes { |pendiente| Routes.preguntar_calificacion(bot, pendiente) }
-      end
+      fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
+      fiu_flix.preguntar_calificaciones_pendientes { |pendiente| Routes.preguntar_calificacion(bot, pendiente) }
     rescue StandardError => e
       @logger.error "No se pudieron preguntar las calificaciones pendientes: #{e.message}"
     end

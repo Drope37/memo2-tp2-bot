@@ -442,7 +442,7 @@ describe 'BotClient' do
       aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/1').with(body: { preguntada: true }.to_json).to_return(status: 200)
       envio = then_i_get_rating_question(token, '¿Qué te pareció Matrix?', 'tt0133093')
 
-      BotClient.new(token).preguntar_calificaciones_pendientes
+      BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token))
 
       expect(envio).to have_been_requested
       expect(aviso).to have_been_requested
@@ -457,7 +457,7 @@ describe 'BotClient' do
       aviso_de_matrix = stub_request(:patch, 'https://api.test/calificaciones/pendientes/1')
       aviso_de_titanic = stub_request(:patch, 'https://api.test/calificaciones/pendientes/2').to_return(status: 200)
 
-      BotClient.new(token).preguntar_calificaciones_pendientes
+      BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token))
 
       expect(aviso_de_titanic).to have_been_requested
       expect(aviso_de_matrix).not_to have_been_requested
@@ -467,7 +467,7 @@ describe 'BotClient' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/calificaciones/pendientes').to_return(status: 500)
 
-      expect { BotClient.new(token).preguntar_calificaciones_pendientes }.not_to raise_error
+      expect { BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token)) }.not_to raise_error
     end
 
     it 'registra la calificación que elige el usuario con un botón y se la confirma' do
@@ -500,7 +500,21 @@ describe 'BotClient' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/calificaciones/pendientes').to_raise(Faraday::ConnectionFailed.new('API caída'))
 
-      expect { BotClient.new(token).preguntar_calificaciones_pendientes }.not_to raise_error
+      expect { BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token)) }.not_to raise_error
+    end
+
+    it 'en cada vuelta atiende los mensajes y pregunta por las calificaciones pendientes' do
+      token = 'fake_token'
+      when_i_send_text(token, '/version')
+      respuesta = then_i_get_text(token, Version.current)
+      when_api_has_pending_ratings([{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }])
+      stub_request(:patch, 'https://api.test/calificaciones/pendientes/1').to_return(status: 200)
+      pregunta = then_i_get_rating_question(token, '¿Qué te pareció Matrix?', 'tt0133093')
+
+      BotClient.new(token).atender_una_vuelta(Telegram::Bot::Client.new(token))
+
+      expect(respuesta).to have_been_requested
+      expect(pregunta).to have_been_requested
     end
   end
 end
