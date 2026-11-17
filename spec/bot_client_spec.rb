@@ -62,12 +62,12 @@ def then_i_get_rating_question(token, message_text, imdb_id)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
-def when_i_tap_button(token, callback_data)
+def when_i_tap_button(token, callback_data, texto_pregunta: '¿Qué te pareció Matrix?')
   body = { ok: true, result: [{ update_id: 693_981_720,
                                 callback_query: { id: '4382bfdwdsb323b2d9',
                                                   from: { id: 141_733_544, is_bot: false, first_name: 'Emilio', username: 'egutter' },
                                                   message: { message_id: 12, date: 1_557_782_999, chat: { id: 141_733_544, type: 'private' },
-                                                             text: '¿Qué te pareció Matrix?' },
+                                                             text: texto_pregunta },
                                                   chat_instance: '2202426541398785', data: callback_data } }] }
 
   stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
@@ -527,6 +527,40 @@ describe 'BotClient' do
       BotClient.new(token).run_once
 
       expect([envio, respuesta_al_boton]).to all(have_been_requested)
+    end
+  end
+
+  describe 'calificar miniserie' do
+    before :each do
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
+    end
+
+    it 'pregunta por una miniserie con botones del 1 al 5 y marca la pendiente como preguntada' do
+      token = 'fake_token'
+      when_api_has_pending_ratings([{ id: 7, telegram_id: 141_733_544, imdb_id: 'tt1234567', titulo: 'Chernobyl' }])
+      pregunta = then_i_get_rating_question(token, '¿Qué te pareció Chernobyl?', 'tt1234567')
+      aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/7')
+              .with(body: { preguntada: true }.to_json)
+              .to_return(status: 200)
+
+      BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token))
+
+      expect(pregunta).to have_been_requested
+      expect(aviso).to have_been_requested
+    end
+
+    it 'registra la calificación de la miniserie y se la confirma al usuario' do
+      token = 'fake_token'
+      when_i_tap_button(token, 'calificar:tt1234567:5', texto_pregunta: '¿Qué te pareció Chernobyl?')
+      calificacion = stub_request(:post, 'https://api.test/calificaciones')
+                     .with(body: { telegram_id: 141_733_544, imdb_id: 'tt1234567', puntaje: 5 }.to_json)
+                     .to_return(status: 201, body: { telegram_id: 141_733_544, imdb_id: 'tt1234567', puntaje: 5, titulo: 'Chernobyl' }.to_json)
+      confirmacion = then_i_get_text(token, '¡Gracias! Registré tu calificación de Chernobyl: 5.')
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([calificacion, confirmacion, respuesta_al_boton]).to all(have_been_requested)
     end
   end
 end
