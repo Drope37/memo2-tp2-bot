@@ -58,7 +58,7 @@ class ConectorApi
     url = "#{@api_url}/calificaciones"
     response = Faraday.post(url, { telegram_id:, imdb_id:, puntaje: }.to_json, cabeceras)
     @logger.info("POST #{url}: HTTP #{response.status}")
-    raise PeliculaYaCalificadaError if response.status == 409
+    raise ContenidoYaCalificadoError if response.status == 409
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al registrar la calificación" unless response.status == 201
 
     JSON.parse(response.body)

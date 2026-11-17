@@ -520,7 +520,7 @@ describe 'BotClient' do
     it 'avisa que ya calificó la película si vuelve a tocar un botón' do
       token = 'fake_token'
       when_i_tap_button(token, 'calificar:tt0133093:2')
-      stub_request(:post, 'https://api.test/calificaciones').to_return(status: 409, body: { error: 'La película ya fue calificada' }.to_json)
+      stub_request(:post, 'https://api.test/calificaciones').to_return(status: 409, body: { error: 'El contenido ya fue calificado' }.to_json)
       envio = then_i_get_text(token, 'Ya calificaste Matrix.')
       respuesta_al_boton = then_i_answer_the_button(token)
 

@@ -170,9 +170,9 @@ describe ConectorApi do
   end
 
   it 'avisa que la película ya fue calificada si la API responde 409 al calificar' do
-    stub_request(:post, "#{api_url}/calificaciones").to_return(status: 409, body: { error: 'La película ya fue calificada' }.to_json)
+    stub_request(:post, "#{api_url}/calificaciones").to_return(status: 409, body: { error: 'El contenido ya fue calificado' }.to_json)
 
-    expect { conector_api.calificar(141_733_544, 'tt0133093', 2) }.to raise_error(PeliculaYaCalificadaError)
+    expect { conector_api.calificar(141_733_544, 'tt0133093', 2) }.to raise_error(ContenidoYaCalificadoError)
   end
 
   it 'le pasa a la API el correlation id del mensaje que se está procesando' do

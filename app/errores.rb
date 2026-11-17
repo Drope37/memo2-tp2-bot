@@ -19,5 +19,5 @@ end
 class PreguntaFallidaError < StandardError
 end
 
-class PeliculaYaCalificadaError < ErrorDeApi
+class ContenidoYaCalificadoError < ErrorDeApi
 end
