@@ -169,6 +169,12 @@ describe ConectorApi do
       .to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al registrar la calificación')
   end
 
+  it 'avisa que la película ya fue calificada si la API responde 409 al calificar' do
+    stub_request(:post, "#{api_url}/calificaciones").to_return(status: 409, body: { error: 'La película ya fue calificada' }.to_json)
+
+    expect { conector_api.calificar(141_733_544, 'tt0133093', 2) }.to raise_error(PeliculaYaCalificadaError)
+  end
+
   it 'le pasa a la API el correlation id del mensaje que se está procesando' do
     stub_request(:get, usuario_url).to_return(status: 200, body: '[]')
     Thread.current[:cid] = 'cid:141733544-7'
