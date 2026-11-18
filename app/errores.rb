@@ -21,3 +21,6 @@ end
 
 class ContenidoYaCalificadoError < ErrorDeApi
 end
+
+class GeneroNoConfiguradoError < StandardError
+end
