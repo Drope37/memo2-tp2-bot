@@ -59,6 +59,8 @@ class Routes
     fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
     recomendados = fiu_flix.recomendacion(message.chat.id, genero)
     bot.api.send_message(chat_id: message.chat.id, text: texto_de_recomendacion(recomendados, genero))
+  rescue GeneroNoConfiguradoError
+    bot.api.send_message(chat_id: message.chat.id, text: "No tenemos contenido del género #{genero}.")
   end
 
   def self.texto_de_recomendacion(recomendados, genero)

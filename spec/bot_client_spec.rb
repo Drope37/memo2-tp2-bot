@@ -630,7 +630,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'RG8: avisa que no hay contenido de un género no configurado', pending: 'el bot todavía no maneja un género no configurado' do
+    it 'RG8: avisa que no hay contenido de un género no configurado' do
       token = 'fake_token'
       when_groq_answers('recomendacion|Comedia')
       stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Comedia' }).to_return(status: 400, body: { error: 'Uno o más géneros no están configurados en el sistema' }.to_json)
