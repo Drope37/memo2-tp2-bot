@@ -60,6 +60,11 @@ class Routes
     responder(bot, message, MENSAJE_ERROR_TECNICO)
   end
 
+  def self.mostrar_informacion(bot, message, titulo)
+    informacion = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL'))).informacion_de_contenido(message.chat.id, titulo)
+    responder(bot, message, Mensajes.informacion(informacion))
+  end
+
   on_message '/start' do |bot, message|
     saludar(bot, message, "Hola, #{message.from.first_name}")
   end
@@ -73,6 +78,7 @@ class Routes
     case pedido.intencion
     when :novedades_semanales then mostrar_novedades(bot, message)
     when :recomendacion then mostrar_recomendacion(bot, message, pedido.genero)
+    when :informacion then mostrar_informacion(bot, message, pedido.titulo)
     else saludar(bot, message, 'Perdón, no puedo responder sobre eso.')
     end
   rescue ErrorDeClasificador

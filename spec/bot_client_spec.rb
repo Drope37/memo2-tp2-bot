@@ -688,7 +688,7 @@ describe 'BotClient' do
         'A hacker discovers that the world he lives in is a simulation.'
     end
 
-    it 'IC1: muestra la información de una película', skip: 'falta la ruta que pide la información de un contenido' do
+    it 'IC1: muestra la información de una película' do
       token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)

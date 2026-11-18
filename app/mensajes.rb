@@ -18,4 +18,12 @@ module Mensajes
   def self.pregunta_de_calificacion(titulo) = "¿Qué te pareció #{titulo}?"
 
   def self.titulo_de_la_pregunta(texto) = texto[/\A¿Qué te pareció (.+)\?\z/, 1]
+
+  def self.informacion(informacion)
+    "#{informacion['titulo']} (#{informacion['anio']})\n" \
+      "Dirección: #{informacion['director']}\n" \
+      "Actores: #{informacion['actores']}\n" \
+      "Puntaje en IMDb: #{informacion['puntaje_imdb']}\n\n" \
+      "#{informacion['sinopsis']}"
+  end
 end
