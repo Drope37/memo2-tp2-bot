@@ -74,6 +74,8 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
+  def informacion_de_contenido(telegram_id, titulo); end
+
   private
 
   def mail_ya_registrado?(response)

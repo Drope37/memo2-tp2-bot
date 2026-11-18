@@ -123,4 +123,12 @@ describe FiuFlix do
 
     expect(described_class.new(conector_api).recomendacion(141_733_544, 'Acción')).to eq recomendados
   end
+
+  it 'pide a la API la información de un contenido por su título para la cuenta' do
+    conector_api = instance_double(ConectorApi)
+    informacion = { 'titulo' => 'The Matrix', 'anio' => '1999' }
+    allow(conector_api).to receive(:informacion_de_contenido).with(141_733_544, 'Matrix').and_return(informacion)
+
+    expect(described_class.new(conector_api).informacion_de_contenido(141_733_544, 'Matrix')).to eq informacion
+  end
 end
