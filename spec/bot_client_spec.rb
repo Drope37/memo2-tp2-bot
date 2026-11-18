@@ -597,4 +597,25 @@ describe 'BotClient' do
       expect([calificacion, confirmacion, respuesta_al_boton]).to all(have_been_requested)
     end
   end
+
+  describe 'recomendación por género' do
+    before :each do
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
+    end
+
+    it 'RG1: recomienda dos contenidos del género que se pide con otras palabras',
+       pending: 'el bot todavia no reconoce el pedido de recomendación' do
+      token = 'fake_token'
+      when_groq_answers('recomendacion|Acción')
+      recomendados = [{ titulo: 'Matrix', generos: ['Acción'] }, { titulo: 'Duro de Matar', generos: ['Acción'] }]
+      stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 200, body: recomendados.to_json)
+
+      when_i_send_text(token, 'recomendame una de acción')
+      envio = then_i_get_text(token, "Te recomiendo:\n- Matrix (Acción)\n- Duro de matar (Acción)")
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+  end
 end
