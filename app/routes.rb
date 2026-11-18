@@ -56,6 +56,8 @@ class Routes
     responder(bot, message, "No tenemos contenido del género #{genero}.")
   rescue UsuarioNoRegistradoError
     responder(bot, message, MENSAJE_PEDIR_MAIL)
+  rescue ErrorDeApi
+    responder(bot, message, MENSAJE_ERROR_TECNICO)
   end
 
   on_message '/start' do |bot, message|
