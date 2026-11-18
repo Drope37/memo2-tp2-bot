@@ -49,4 +49,10 @@ describe ClasificadorGroq do
 
     described_class.new(api_key: 'fake_groq_key', modelo: 'modelo-de-prueba', logger:).pedido('¿qué hay de nuevo esta semana?')
   end
+
+  it 'reconoce un pedido de recomendación con el género que nombra el usuario' do
+    stub_request(:post, groq_url).to_return(status: 200, body: { choices: [{ message: { content: 'recomendacion|Acción' } }] }.to_json)
+
+    expect(clasificador.pedido('recomendame una de acción')).to eq Pedido.new(:recomendacion, 'Acción')
+  end
 end
