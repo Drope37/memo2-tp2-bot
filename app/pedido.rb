@@ -1,1 +1,1 @@
-Pedido = Struct.new(:intencion, :genero)
+Pedido = Struct.new(:intencion, :genero, :titulo)

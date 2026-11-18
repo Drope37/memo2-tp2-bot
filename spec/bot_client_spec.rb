@@ -669,4 +669,36 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
   end
+
+  describe 'información de un contenido' do
+    before :each do
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
+    end
+
+    let(:informacion_de_matrix) do
+      { titulo: 'The Matrix', anio: '1999', director: 'Lana Wachowski, Lilly Wachowski', actores: 'Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss',
+        sinopsis: 'A hacker discovers that the world he lives in is a simulation.', puntaje_imdb: '8.7' }
+    end
+
+    let(:mensaje_de_matrix) do
+      "The Matrix (1999)\n" \
+        "Dirección: Lana Wachowski, Lilly Wachowski\n" \
+        "Actores: Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss\n" \
+        "Puntaje en IMDb: 8.7\n\n" \
+        'A hacker discovers that the world he lives in is a simulation.'
+    end
+
+    it 'IC1: muestra la información de una película', skip: 'falta la ruta que pide la información de un contenido' do
+      token = 'fake_token'
+      when_groq_answers('informacion|Matrix')
+      stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
+
+      when_i_send_text(token, '¿De qué se trata Matrix?')
+      envio = then_i_get_text(token, mensaje_de_matrix)
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+  end
 end

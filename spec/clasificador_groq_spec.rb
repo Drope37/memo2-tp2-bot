@@ -61,4 +61,10 @@ describe ClasificadorGroq do
 
     expect(clasificador.pedido('recomendame algo')).to eq Pedido.new(:otra)
   end
+
+  it 'reconoce un pedido de información con el título que nombra el usuario' do
+    stub_request(:post, groq_url).to_return(status: 200, body: { choices: [{ message: { content: 'informacion|Matrix' } }] }.to_json)
+
+    expect(clasificador.pedido('¿de qué se trata Matrix?')).to eq Pedido.new(intencion: :informacion, titulo: 'Matrix')
+  end
 end
