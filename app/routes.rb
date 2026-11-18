@@ -55,6 +55,17 @@ class Routes
     "Novedades de la semana:\n#{lineas.join("\n")}"
   end
 
+  def self.mostrar_recomendacion(bot, message, genero)
+    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
+    recomendados = fiu_flix.recomendacion(message.chat.id, genero)
+    bot.api.send_message(chat_id: message.chat.id, text: texto_de_recomendacion(recomendados))
+  end
+
+  def self.texto_de_recomendacion(recomendados)
+    lineas = recomendados.map { |contenido| "- #{contenido['titulo']} (#{contenido['generos'].join(', ')})" }
+    "Te recomiendo:\n#{lineas.join("\n")}"
+  end
+
   on_message '/start' do |bot, message|
     saludar(bot, message, "Hola, #{message.from.first_name}")
   end
@@ -64,8 +75,10 @@ class Routes
   end
 
   default do |bot, message|
-    case pedido_de(message).intencion
+    pedido = pedido_de(message)
+    case pedido.intencion
     when :novedades_semanales then mostrar_novedades(bot, message)
+    when :recomendacion then mostrar_recomendacion(bot, message, pedido.genero)
     else saludar(bot, message, 'Perdón, no puedo responder sobre eso.')
     end
   rescue ErrorDeClasificador
