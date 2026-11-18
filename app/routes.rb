@@ -63,6 +63,8 @@ class Routes
   def self.mostrar_informacion(bot, message, titulo)
     informacion = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL'))).informacion_de_contenido(message.chat.id, titulo)
     responder(bot, message, Mensajes.informacion(informacion))
+  rescue UsuarioNoRegistradoError
+    responder(bot, message, MENSAJE_PEDIR_MAIL)
   end
 
   on_message '/start' do |bot, message|

@@ -701,7 +701,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'IC10: le pide el mail a una cuenta no registrada', skip: 'en desarrollo' do
+    it 'IC10: le pide el mail a una cuenta no registrada' do
       token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' })
