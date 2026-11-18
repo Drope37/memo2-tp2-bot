@@ -3,6 +3,7 @@ require "#{File.dirname(__FILE__)}/../lib/version"
 require_relative 'conector_api'
 require_relative 'clasificador_groq'
 require_relative 'fiu_flix'
+require_relative 'mensajes'
 
 class Routes
   include Routing
@@ -19,16 +20,16 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
   end
 
-  def self.pregunta_de_calificacion(titulo) = "¿Qué te pareció #{titulo}?"
-
-  def self.titulo_de_la_pregunta(texto) = texto[/\A¿Qué te pareció (.+)\?\z/, 1]
+  def self.responder(bot, message, texto)
+    bot.api.send_message(chat_id: message.chat.id, text: texto)
+  end
 
   def self.preguntar_calificacion(bot, pendiente)
     botones = (1..5).map do |puntaje|
       Telegram::Bot::Types::InlineKeyboardButton.new(text: puntaje.to_s, callback_data: "calificar:#{pendiente['imdb_id']}:#{puntaje}")
     end
     teclado = Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [botones])
-    bot.api.send_message(chat_id: pendiente['telegram_id'], text: pregunta_de_calificacion(pendiente['titulo']), reply_markup: teclado)
+    bot.api.send_message(chat_id: pendiente['telegram_id'], text: Mensajes.pregunta_de_calificacion(pendiente['titulo']), reply_markup: teclado)
   rescue Telegram::Bot::Exceptions::ResponseError => e
     SemanticLogger['Routes'].error("No se pudo preguntar la calificación pendiente #{pendiente['id']}: #{e.message}")
     raise PreguntaFallidaError
@@ -42,33 +43,17 @@ class Routes
   end
 
   def self.mostrar_novedades(bot, message)
-    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
-    novedades = fiu_flix.novedades_semanales(message.chat.id)
-    bot.api.send_message(chat_id: message.chat.id, text: texto_de_novedades(novedades))
+    novedades = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL'))).novedades_semanales(message.chat.id)
+    responder(bot, message, Mensajes.novedades(novedades))
   rescue UsuarioNoRegistradoError
-    bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_PEDIR_MAIL)
-  end
-
-  def self.texto_de_novedades(novedades)
-    return 'No hay novedades esta semana.' if novedades.empty?
-
-    lineas = novedades.map { |novedad| "- #{novedad['titulo']} (#{novedad['generos'].join(', ')})" }
-    "Novedades de la semana:\n#{lineas.join("\n")}"
+    responder(bot, message, MENSAJE_PEDIR_MAIL)
   end
 
   def self.mostrar_recomendacion(bot, message, genero)
-    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
-    recomendados = fiu_flix.recomendacion(message.chat.id, genero)
-    bot.api.send_message(chat_id: message.chat.id, text: texto_de_recomendacion(recomendados, genero))
+    recomendados = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL'))).recomendacion(message.chat.id, genero)
+    responder(bot, message, Mensajes.recomendacion(recomendados, genero))
   rescue GeneroNoConfiguradoError
-    bot.api.send_message(chat_id: message.chat.id, text: "No tenemos contenido del género #{genero}.")
-  end
-
-  def self.texto_de_recomendacion(recomendados, genero)
-    return "Ya viste todo lo que tenemos de #{genero}." if recomendados.empty?
-
-    lineas = recomendados.map { |contenido| "- #{contenido['titulo']} (#{contenido['generos'].join(', ')})" }
-    "Te recomiendo:\n#{lineas.join("\n")}"
+    responder(bot, message, "No tenemos contenido del género #{genero}.")
   end
 
   on_message '/start' do |bot, message|
@@ -116,7 +101,7 @@ class Routes
     calificacion = fiu_flix.calificar(callback.message.chat.id, args['imdb_id'], args['puntaje'].to_i)
     bot.api.send_message(chat_id: callback.message.chat.id, text: "¡Gracias! Registré tu calificación de #{calificacion['titulo']}: #{args['puntaje']}.")
   rescue ContenidoYaCalificadoError
-    bot.api.send_message(chat_id: callback.message.chat.id, text: "Ya calificaste #{titulo_de_la_pregunta(callback.message.text)}.")
+    bot.api.send_message(chat_id: callback.message.chat.id, text: "Ya calificaste #{Mensajes.titulo_de_la_pregunta(callback.message.text)}.")
   rescue ErrorDeApi
     bot.api.send_message(chat_id: callback.message.chat.id, text: MENSAJE_ERROR_TECNICO)
   ensure
