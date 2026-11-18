@@ -74,7 +74,11 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
-  def informacion_de_contenido(telegram_id, titulo); end
+  def informacion_de_contenido(telegram_id, titulo)
+    response = Faraday.get("#{@api_url}/contenidos/informacion", { titulo:, telegram_id: }, cabeceras)
+
+    JSON.parse(response.body)
+  end
 
   private
 

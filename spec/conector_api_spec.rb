@@ -209,4 +209,12 @@ describe ConectorApi do
 
     expect { conector_api.recomendaciones(141_733_544, 'Acción') }.to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al pedir una recomendación')
   end
+
+  it 'pide a la API la información de un contenido por su título para la cuenta' do
+    informacion = { titulo: 'The Matrix', anio: '1999', director: 'Lana Wachowski, Lilly Wachowski', actores: 'Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss',
+                    sinopsis: 'A hacker discovers that the world he lives in is a simulation.', puntaje_imdb: '8.7' }
+    stub_request(:get, "#{api_url}/contenidos/informacion").with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion.to_json)
+
+    expect(conector_api.informacion_de_contenido(141_733_544, 'Matrix')).to eq informacion.transform_keys(&:to_s)
+  end
 end
