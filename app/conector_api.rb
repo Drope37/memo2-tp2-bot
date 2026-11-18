@@ -79,6 +79,7 @@ class ConectorApi
     @logger.info("GET #{@api_url}/contenidos/informacion: HTTP #{response.status}")
     raise UsuarioNoRegistradoError if response.status == 403
     raise ContenidoInexistenteError if response.status == 404
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir información" unless response.status == 200
 
     JSON.parse(response.body)
   end
