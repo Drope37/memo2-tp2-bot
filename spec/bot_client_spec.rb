@@ -643,7 +643,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'GR9: le pide el mail a una cuenta no registrada', pending: 'el bot todavia no maneja una cuenta no registrada' do
+    it 'GR9: le pide el mail a una cuenta no registrada' do
       token = 'fake_token'
       when_groq_answers('recomendacion|Acción')
       stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 403, body: { error: 'La cuenta de Telegram no está registrada' }.to_json)

@@ -54,6 +54,8 @@ class Routes
     responder(bot, message, Mensajes.recomendacion(recomendados, genero))
   rescue GeneroNoConfiguradoError
     responder(bot, message, "No tenemos contenido del género #{genero}.")
+  rescue UsuarioNoRegistradoError
+    responder(bot, message, MENSAJE_PEDIR_MAIL)
   end
 
   on_message '/start' do |bot, message|
