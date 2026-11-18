@@ -616,5 +616,18 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'RG4: avisa que ya vió todo lo del género', pending: 'el bot todavia no avisa si no hay nada para recomendar' do
+      token = 'fake_token'
+      when_groq_answers('recomendacion|Acción')
+      stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 200, body: [].to_json)
+
+      when_i_send_text(token, 'recomendame una de acción')
+      envio = then_i_get_text(token, 'Ya viste todo lo que tenemos de Acción.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
