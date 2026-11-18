@@ -655,5 +655,18 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'avisa que hubo un problema técnico si la API falla al pedir la recomendación', pending: 'el bot todavía no maneja una falla de la API al recomendar' do
+      token = 'fake_token'
+      when_groq_answers('recomendacion|Acción')
+      stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 500)
+
+      when_i_send_text(token, 'recomendame una de acción')
+      envio = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
