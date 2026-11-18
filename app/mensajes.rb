@@ -17,6 +17,13 @@ module Mensajes
 
   def self.pregunta_de_calificacion(titulo) = "¿Qué te pareció #{titulo}?"
 
+  def self.teclado_de_calificacion(imdb_id)
+    botones = (1..5).map do |puntaje|
+      Telegram::Bot::Types::InlineKeyboardButton.new(text: puntaje.to_s, callback_data: "calificar:#{imdb_id}:#{puntaje}")
+    end
+    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [botones])
+  end
+
   def self.titulo_de_la_pregunta(texto) = texto[/\A¿Qué te pareció (.+)\?\z/, 1]
 
   def self.informacion(informacion)
