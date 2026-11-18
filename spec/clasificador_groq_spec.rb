@@ -73,4 +73,14 @@ describe ClasificadorGroq do
 
     expect(clasificador.pedido('quiero información')).to eq Pedido.new(:otra)
   end
+
+  it 'le pide a Groq la etiqueta de información con el título tal como lo escribió el usuario' do
+    pedido = stub_request(:post, groq_url)
+             .with(body: hash_including(messages: array_including(hash_including('role' => 'system', 'content' => a_string_including('informacion|<título>', 'tal como lo escribió')))))
+             .to_return(status: 200, body: { choices: [{ message: { content: 'otra' } }] }.to_json)
+
+    clasificador.pedido('¿de qué se trata Matrix?')
+
+    expect(pedido).to have_been_requested
+  end
 end
