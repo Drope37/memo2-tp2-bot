@@ -20,9 +20,7 @@ class Routes
     bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
   end
 
-  def self.responder(bot, message, texto)
-    bot.api.send_message(chat_id: message.chat.id, text: texto)
-  end
+  def self.responder(bot, message, texto) = bot.api.send_message(chat_id: message.chat.id, text: texto)
 
   def self.preguntar_calificacion(bot, pendiente)
     teclado = Mensajes.teclado_de_calificacion(pendiente['imdb_id'])
