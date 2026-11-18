@@ -9,6 +9,7 @@ class Routes
 
   MENSAJE_ERROR_TECNICO = 'Hubo un problema técnico, probá de nuevo más tarde.'.freeze
   MENSAJE_BIENVENIDA = '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.'.freeze
+  MENSAJE_PEDIR_MAIL = 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?'.freeze
 
   def self.saludar(bot, message, texto_para_registrado)
     fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
@@ -45,7 +46,7 @@ class Routes
     novedades = fiu_flix.novedades_semanales(message.chat.id)
     bot.api.send_message(chat_id: message.chat.id, text: texto_de_novedades(novedades))
   rescue UsuarioNoRegistradoError
-    bot.api.send_message(chat_id: message.chat.id, text: 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?')
+    bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_PEDIR_MAIL)
   end
 
   def self.texto_de_novedades(novedades)
