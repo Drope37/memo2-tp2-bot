@@ -41,6 +41,7 @@ class ConectorApi
   def recomendaciones(telegram_id, genero)
     response = Faraday.get("#{@api_url}/recomendaciones", { telegram_id:, genero: }, cabeceras)
     @logger.info("GET #{@api_url}/recomendaciones: HTTP #{response.status}")
+    raise UsuarioNoRegistradoError if response.status == 403
     raise GeneroNoConfiguradoError if response.status == 400
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir una recomendación" unless response.status == 200
 

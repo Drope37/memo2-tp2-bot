@@ -197,4 +197,10 @@ describe ConectorApi do
 
     expect { conector_api.recomendaciones(141_733_544, 'Comedia') }.to raise_error(GeneroNoConfiguradoError)
   end
+
+  it 'lanza UsuarioNoRegistradoError si la API responde que la cuenta no está registrada al pedir una recomendación' do
+    stub_request(:get, "#{api_url}/recomendaciones").with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 403)
+
+    expect { conector_api.recomendaciones(141_733_544, 'Acción') }.to raise_error(UsuarioNoRegistradoError)
+  end
 end
