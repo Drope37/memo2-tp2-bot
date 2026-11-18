@@ -37,4 +37,8 @@ class FiuFlix
       next
     end
   end
+
+  def recomendacion(telegram_id, genero)
+    @conector_api.recomendaciones(telegram_id, genero)
+  end
 end

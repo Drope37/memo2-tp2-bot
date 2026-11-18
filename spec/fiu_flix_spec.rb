@@ -115,4 +115,12 @@ describe FiuFlix do
 
     expect(described_class.new(conector_api).calificar(141_733_544, 'tt0133093', 4)).to eq calificacion
   end
+
+  it 'pide a la API la recomendación de un género para la cuenta' do
+    conector_api = instance_double(ConectorApi)
+    recomendados = [{ 'titulo' => 'Matrix', 'generos' => ['Acción'] }]
+    allow(conector_api).to receive(:recomendaciones).with(141_733_544, 'Acción').and_return(recomendados)
+
+    expect(described_class.new(conector_api).recomendacion(141_733_544, 'Acción')).to eq recomendados
+  end
 end
