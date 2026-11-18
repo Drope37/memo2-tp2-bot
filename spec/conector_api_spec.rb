@@ -203,4 +203,10 @@ describe ConectorApi do
 
     expect { conector_api.recomendaciones(141_733_544, 'Acción') }.to raise_error(UsuarioNoRegistradoError)
   end
+
+  it 'lanza ErrorDeApi si la API falla al pedir una recomendación' do
+    stub_request(:get, "#{api_url}/recomendaciones").with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 500)
+
+    expect { conector_api.recomendaciones(141_733_544, 'Acción') }.to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al pedir una recomendación')
+  end
 end
