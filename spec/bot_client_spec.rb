@@ -714,5 +714,19 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'IC5: avisa que el contenido pedido no está en el catálogo', skip: 'en desarrollo' do
+      token = 'fake_token'
+      when_groq_answers('informacion|Gladiator')
+      stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Gladiator', telegram_id: '141733544' })
+                                                                   .to_return(status: 404, body: { error: 'El contenido no existe' }.to_json)
+
+      when_i_send_text(token, '¿De qué se trata Gladiator?')
+      envio = then_i_get_text(token, 'No tenemos "Gladiator" en el catálogo.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end

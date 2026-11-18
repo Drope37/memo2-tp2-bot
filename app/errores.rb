@@ -24,3 +24,6 @@ end
 
 class GeneroNoConfiguradoError < StandardError
 end
+
+class ContenidoInexistenteError < StandardError
+end

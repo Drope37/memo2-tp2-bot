@@ -232,4 +232,10 @@ describe ConectorApi do
 
     expect { conector_api.informacion_de_contenido(141_733_544, 'Matrix') }.to raise_error(UsuarioNoRegistradoError)
   end
+
+  it 'lanza ContenidoInexistenteError si no hay un contenido con ese título' do
+    stub_request(:get, "#{api_url}/contenidos/informacion").with(query: { titulo: 'Gladiator', telegram_id: '141733544' }).to_return(status: 404)
+
+    expect { conector_api.informacion_de_contenido(141_733_544, 'Gladiator') }.to raise_error(ContenidoInexistenteError)
+  end
 end
