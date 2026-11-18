@@ -58,10 +58,12 @@ class Routes
   def self.mostrar_recomendacion(bot, message, genero)
     fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
     recomendados = fiu_flix.recomendacion(message.chat.id, genero)
-    bot.api.send_message(chat_id: message.chat.id, text: texto_de_recomendacion(recomendados))
+    bot.api.send_message(chat_id: message.chat.id, text: texto_de_recomendacion(recomendados, genero))
   end
 
-  def self.texto_de_recomendacion(recomendados)
+  def self.texto_de_recomendacion(recomendados, genero)
+    return "Ya viste todo lo que tenemos de #{genero}." if recomendados.empty?
+
     lineas = recomendados.map { |contenido| "- #{contenido['titulo']} (#{contenido['generos'].join(', ')})" }
     "Te recomiendo:\n#{lineas.join("\n")}"
   end
