@@ -58,10 +58,10 @@ describe FiuFlix do
 
   it 'interpreta el pedido del usuario con el clasificador' do
     clasificador = instance_double(ClasificadorGroq)
-    allow(clasificador).to receive(:intencion).with('¿qué hay de nuevo esta semana?').and_return(:novedades_semanales)
+    allow(clasificador).to receive(:pedido).with('¿qué hay de nuevo esta semana?').and_return(Pedido.new(:novedades_semanales))
     fiu_flix = described_class.new(instance_double(ConectorApi), clasificador:)
 
-    expect(fiu_flix.interpretar('¿qué hay de nuevo esta semana?')).to eq :novedades_semanales
+    expect(fiu_flix.interpretar('¿qué hay de nuevo esta semana?')).to eq Pedido.new(:novedades_semanales)
   end
 
   it 'le pasa cada calificación pendiente de la API para que la pregunte' do

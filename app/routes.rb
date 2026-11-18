@@ -33,8 +33,8 @@ class Routes
     raise PreguntaFallidaError
   end
 
-  def self.intencion_de(message)
-    return :otra if message.text.nil?
+  def self.pedido_de(message)
+    return Pedido.new(:otra) if message.text.nil?
 
     clasificador = ClasificadorGroq.new(api_key: ENV.fetch('GROQ_API_KEY'), modelo: ENV.fetch('GROQ_MODEL'))
     FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')), clasificador:).interpretar(message.text)
@@ -64,7 +64,7 @@ class Routes
   end
 
   default do |bot, message|
-    case intencion_de(message)
+    case pedido_de(message).intencion
     when :novedades_semanales then mostrar_novedades(bot, message)
     else saludar(bot, message, 'Perdón, no puedo responder sobre eso.')
     end

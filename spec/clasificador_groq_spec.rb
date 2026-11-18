@@ -12,7 +12,7 @@ describe ClasificadorGroq do
                    body: hash_including(model: 'modelo-de-prueba', messages: array_including({ 'role' => 'user', 'content' => '¿qué hay de nuevo esta semana?' })))
              .to_return(status: 200, body: { choices: [{ message: { content: 'novedades_semanales' } }] }.to_json)
 
-    expect(clasificador.intencion('¿qué hay de nuevo esta semana?')).to eq :novedades_semanales
+    expect(clasificador.pedido('¿qué hay de nuevo esta semana?')).to eq Pedido.new(:novedades_semanales)
     expect(pedido).to have_been_requested
   end
 
@@ -20,13 +20,13 @@ describe ClasificadorGroq do
     stub_request(:post, groq_url)
       .to_return(status: 200, body: { choices: [{ message: { content: 'Sí, hoy llueve a la tarde.' } }] }.to_json)
 
-    expect(clasificador.intencion('¿va a llover hoy?')).to eq :otra
+    expect(clasificador.pedido('¿va a llover hoy?')).to eq Pedido.new(:otra)
   end
 
   it 'lanza un error técnico si Groq no responde bien' do
     stub_request(:post, groq_url).to_return(status: 429, body: { error: { message: 'Rate limit reached' } }.to_json)
 
-    expect { clasificador.intencion('¿qué hay de nuevo esta semana?') }
+    expect { clasificador.pedido('¿qué hay de nuevo esta semana?') }
       .to raise_error(ErrorDeClasificador, 'Groq respondió HTTP 429 al clasificar el pedido')
   end
 
@@ -35,7 +35,7 @@ describe ClasificadorGroq do
              .with(body: hash_including(temperature: 0, messages: array_including(hash_including('role' => 'system', 'content' => a_string_including('novedades_semanales')))))
              .to_return(status: 200, body: { choices: [{ message: { content: 'otra' } }] }.to_json)
 
-    clasificador.intencion('¿va a llover hoy?')
+    clasificador.pedido('¿va a llover hoy?')
 
     expect(pedido).to have_been_requested
   end
@@ -47,6 +47,6 @@ describe ClasificadorGroq do
     expect(logger).to receive(:info).with("POST #{groq_url}: HTTP 200")
     expect(logger).to receive(:info).with('Groq respondió "novedades_semanales": intención novedades_semanales')
 
-    described_class.new(api_key: 'fake_groq_key', modelo: 'modelo-de-prueba', logger:).intencion('¿qué hay de nuevo esta semana?')
+    described_class.new(api_key: 'fake_groq_key', modelo: 'modelo-de-prueba', logger:).pedido('¿qué hay de nuevo esta semana?')
   end
 end

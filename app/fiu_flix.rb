@@ -22,7 +22,7 @@ class FiuFlix
   end
 
   def interpretar(texto)
-    @clasificador.intencion(texto)
+    @clasificador.pedido(texto)
   end
 
   def calificar(telegram_id, imdb_id, puntaje)
