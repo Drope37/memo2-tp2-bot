@@ -38,6 +38,14 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
+  def recomendaciones(telegram_id, genero)
+    response = Faraday.get("#{@api_url}/recomendaciones", { telegram_id:, genero: }, cabeceras)
+    @logger.info("GET #{@api_url}/recomendaciones: HTTP #{response.status}")
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir una recomendación" unless response.status == 200
+
+    JSON.parse(response.body)
+  end
+
   def calificaciones_pendientes
     url = "#{@api_url}/calificaciones/pendientes"
     response = Faraday.get(url, nil, cabeceras)

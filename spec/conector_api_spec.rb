@@ -185,4 +185,10 @@ describe ConectorApi do
   ensure
     Thread.current[:cid] = nil
   end
+
+  it 'pide a la API la recomendación de un género para la cuenta' do
+    stub_request(:get, "#{api_url}/recomendaciones").with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'] }].to_json)
+
+    expect(conector_api.recomendaciones(141_733_544, 'Acción')).to eq [{ 'titulo' => 'Matrix', 'generos' => ['Acción'] }]
+  end
 end
