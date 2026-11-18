@@ -62,6 +62,8 @@ class Routes
     responder(bot, message, Mensajes.informacion(informacion))
   rescue UsuarioNoRegistradoError
     responder(bot, message, MENSAJE_PEDIR_MAIL)
+  rescue ContenidoInexistenteError
+    responder(bot, message, "No tenemos \"#{titulo}\" en el catálogo.")
   end
 
   on_message '/start' do |bot, message|

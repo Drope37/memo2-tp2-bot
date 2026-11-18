@@ -715,7 +715,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'IC5: avisa que el contenido pedido no está en el catálogo', skip: 'en desarrollo' do
+    it 'IC5: avisa que el contenido pedido no está en el catálogo' do
       token = 'fake_token'
       when_groq_answers('informacion|Gladiator')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Gladiator', telegram_id: '141733544' })
