@@ -55,4 +55,10 @@ describe ClasificadorGroq do
 
     expect(clasificador.pedido('recomendame una de acción')).to eq Pedido.new(:recomendacion, 'Acción')
   end
+
+  it 'toma como otra cosa un pedido de recomendación que no trae el género' do
+    stub_request(:post, groq_url).to_return(status: 200, body: { choices: [{ message: { content: 'recomendacion' } }] }.to_json)
+
+    expect(clasificador.pedido('recomendame algo')).to eq Pedido.new(:otra)
+  end
 end
