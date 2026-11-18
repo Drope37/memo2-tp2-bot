@@ -217,4 +217,13 @@ describe ConectorApi do
 
     expect(conector_api.informacion_de_contenido(141_733_544, 'Matrix')).to eq informacion.transform_keys(&:to_s)
   end
+
+  it 'loguea el pedido de información con el código de respuesta' do
+    logger = instance_double(SemanticLogger::Logger)
+    stub_request(:get, "#{api_url}/contenidos/informacion").with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: '{}')
+
+    expect(logger).to receive(:info).with("GET #{api_url}/contenidos/informacion: HTTP 200")
+
+    described_class.new(api_url, logger:).informacion_de_contenido(141_733_544, 'Matrix')
+  end
 end
