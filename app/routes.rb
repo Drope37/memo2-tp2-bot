@@ -58,6 +58,7 @@ class Routes
 
   def self.mostrar_informacion(bot, message, titulo)
     informacion = fiu_flix.informacion_de_contenido(message.chat.id, titulo)
+    bot.api.send_photo(chat_id: message.chat.id, photo: informacion['poster']) if informacion['poster']
     responder(bot, message, Mensajes.informacion(informacion))
   rescue UsuarioNoRegistradoError
     responder(bot, message, MENSAJE_PEDIR_MAIL)

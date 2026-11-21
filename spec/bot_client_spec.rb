@@ -752,7 +752,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'IC11: muestra el póster y la información de un contenido con póster', skip: 'falta que la ruta mande el póster con send_photo' do
+    it 'IC11: muestra el póster y la información de un contenido con póster' do
       token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' })
