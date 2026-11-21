@@ -12,8 +12,9 @@ class Routes
   MENSAJE_BIENVENIDA = '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.'.freeze
   MENSAJE_PEDIR_MAIL = 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?'.freeze
 
+  def self.fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
+
   def self.saludar(bot, message, texto_para_registrado)
-    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
     texto = fiu_flix.necesita_mail?(message.chat.id) ? MENSAJE_BIENVENIDA : texto_para_registrado
     bot.api.send_message(chat_id: message.chat.id, text: texto)
   rescue ErrorDeApi
@@ -38,14 +39,14 @@ class Routes
   end
 
   def self.mostrar_novedades(bot, message)
-    novedades = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL'))).novedades_semanales(message.chat.id)
+    novedades = fiu_flix.novedades_semanales(message.chat.id)
     responder(bot, message, Mensajes.novedades(novedades))
   rescue UsuarioNoRegistradoError
     responder(bot, message, MENSAJE_PEDIR_MAIL)
   end
 
   def self.mostrar_recomendacion(bot, message, genero)
-    recomendados = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL'))).recomendacion(message.chat.id, genero)
+    recomendados = fiu_flix.recomendacion(message.chat.id, genero)
     responder(bot, message, Mensajes.recomendacion(recomendados, genero))
   rescue GeneroNoConfiguradoError
     responder(bot, message, "No tenemos contenido del género #{genero}.")
@@ -56,7 +57,7 @@ class Routes
   end
 
   def self.mostrar_informacion(bot, message, titulo)
-    informacion = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL'))).informacion_de_contenido(message.chat.id, titulo)
+    informacion = fiu_flix.informacion_de_contenido(message.chat.id, titulo)
     responder(bot, message, Mensajes.informacion(informacion))
   rescue UsuarioNoRegistradoError
     responder(bot, message, MENSAJE_PEDIR_MAIL)
@@ -87,7 +88,6 @@ class Routes
   end
 
   on_message_pattern(/\A(?<email>.*@.*)\z/) do |bot, message, args|
-    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
     texto = if fiu_flix.registrar(message.chat.id, args['email'])
               "¡Listo! Quedaste registrado con #{args['email']}."
             else
@@ -108,7 +108,6 @@ class Routes
   end
 
   on_callback_data_pattern(/\Acalificar:(?<imdb_id>[^:]+):(?<puntaje>[1-5])\z/) do |bot, callback, args|
-    fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
     calificacion = fiu_flix.calificar(callback.message.chat.id, args['imdb_id'], args['puntaje'].to_i)
     bot.api.send_message(chat_id: callback.message.chat.id, text: "¡Gracias! Registré tu calificación de #{calificacion['titulo']}: #{args['puntaje']}.")
   rescue ContenidoYaCalificadoError
