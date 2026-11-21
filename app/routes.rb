@@ -5,20 +5,16 @@ require_relative 'clasificador_groq'
 require_relative 'fiu_flix'
 require_relative 'mensajes'
 
-class Routes # rubocop:disable Metrics/ClassLength
+class Routes
   include Routing
-
-  MENSAJE_ERROR_TECNICO = 'Hubo un problema técnico, probá de nuevo más tarde.'.freeze
-  MENSAJE_BIENVENIDA = '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.'.freeze
-  MENSAJE_PEDIR_MAIL = 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?'.freeze
 
   def self.fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
 
   def self.saludar(bot, message, texto_para_registrado)
-    texto = fiu_flix.necesita_mail?(message.chat.id) ? MENSAJE_BIENVENIDA : texto_para_registrado
+    texto = fiu_flix.necesita_mail?(message.chat.id) ? Mensajes::MENSAJE_BIENVENIDA : texto_para_registrado
     bot.api.send_message(chat_id: message.chat.id, text: texto)
   rescue ErrorDeApi
-    bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
+    bot.api.send_message(chat_id: message.chat.id, text: Mensajes::MENSAJE_ERROR_TECNICO)
   end
 
   def self.responder(bot, message, texto) = bot.api.send_message(chat_id: message.chat.id, text: texto)
@@ -42,7 +38,7 @@ class Routes # rubocop:disable Metrics/ClassLength
     novedades = fiu_flix.novedades_semanales(message.chat.id)
     responder(bot, message, Mensajes.novedades(novedades))
   rescue UsuarioNoRegistradoError
-    responder(bot, message, MENSAJE_PEDIR_MAIL)
+    responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
   end
 
   def self.mostrar_recomendacion(bot, message, genero)
@@ -51,9 +47,9 @@ class Routes # rubocop:disable Metrics/ClassLength
   rescue GeneroNoConfiguradoError
     responder(bot, message, "No tenemos contenido del género #{genero}.")
   rescue UsuarioNoRegistradoError
-    responder(bot, message, MENSAJE_PEDIR_MAIL)
+    responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
   rescue ErrorDeApi
-    responder(bot, message, MENSAJE_ERROR_TECNICO)
+    responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
 
   def self.mostrar_informacion(bot, message, titulo)
@@ -61,11 +57,11 @@ class Routes # rubocop:disable Metrics/ClassLength
     mostrar_poster(bot, message, informacion['poster'])
     responder(bot, message, Mensajes.informacion(informacion))
   rescue UsuarioNoRegistradoError
-    responder(bot, message, MENSAJE_PEDIR_MAIL)
+    responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
   rescue ContenidoInexistenteError
     responder(bot, message, "No tenemos \"#{titulo}\" en el catálogo.")
   rescue ErrorDeApi
-    responder(bot, message, MENSAJE_ERROR_TECNICO)
+    responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
 
   def self.mostrar_poster(bot, message, poster)
@@ -91,14 +87,14 @@ class Routes # rubocop:disable Metrics/ClassLength
     else saludar(bot, message, 'Perdón, no puedo responder sobre eso.')
     end
   rescue ErrorDeClasificador
-    bot.api.send_message(chat_id: message.chat.id, text: MENSAJE_ERROR_TECNICO)
+    bot.api.send_message(chat_id: message.chat.id, text: Mensajes::MENSAJE_ERROR_TECNICO)
   end
 
   on_message_pattern(/\A(?<email>.*@.*)\z/) do |bot, message, args|
     texto = if fiu_flix.registrar(message.chat.id, args['email'])
               "¡Listo! Quedaste registrado con #{args['email']}."
             else
-              MENSAJE_ERROR_TECNICO
+              Mensajes::MENSAJE_ERROR_TECNICO
             end
 
     bot.api.send_message(chat_id: message.chat.id, text: texto)
@@ -120,7 +116,7 @@ class Routes # rubocop:disable Metrics/ClassLength
   rescue ContenidoYaCalificadoError
     bot.api.send_message(chat_id: callback.message.chat.id, text: "Ya calificaste #{Mensajes.titulo_de_la_pregunta(callback.message.text)}.")
   rescue ErrorDeApi
-    bot.api.send_message(chat_id: callback.message.chat.id, text: MENSAJE_ERROR_TECNICO)
+    bot.api.send_message(chat_id: callback.message.chat.id, text: Mensajes::MENSAJE_ERROR_TECNICO)
   ensure
     bot.api.answer_callback_query(callback_query_id: callback.id)
   end

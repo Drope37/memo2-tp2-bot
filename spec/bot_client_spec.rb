@@ -152,7 +152,7 @@ describe 'BotClient' do
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_text(token, '/start')
-      envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
+      envio = then_i_get_text(token, Mensajes::MENSAJE_BIENVENIDA)
 
       BotClient.new(token).run_once
 
@@ -177,7 +177,7 @@ describe 'BotClient' do
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_text(token, 'Hola, quiero usar FiuFlix')
-      envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
+      envio = then_i_get_text(token, Mensajes::MENSAJE_BIENVENIDA)
 
       BotClient.new(token).run_once
 
@@ -203,7 +203,7 @@ describe 'BotClient' do
 
       when_groq_answers('otra')
       when_i_send_text(token, 'quiero ver algo')
-      envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
+      envio = then_i_get_text(token, Mensajes::MENSAJE_BIENVENIDA)
 
       BotClient.new(token).run_once
 
@@ -215,7 +215,7 @@ describe 'BotClient' do
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_sticker(token)
-      envio = then_i_get_text(token, Routes::MENSAJE_BIENVENIDA)
+      envio = then_i_get_text(token, Mensajes::MENSAJE_BIENVENIDA)
 
       BotClient.new(token).run_once
 
