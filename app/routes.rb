@@ -5,7 +5,7 @@ require_relative 'clasificador_groq'
 require_relative 'fiu_flix'
 require_relative 'mensajes'
 
-class Routes
+class Routes # rubocop:disable Metrics/ClassLength
   include Routing
 
   MENSAJE_ERROR_TECNICO = 'Hubo un problema técnico, probá de nuevo más tarde.'.freeze
@@ -58,7 +58,7 @@ class Routes
 
   def self.mostrar_informacion(bot, message, titulo)
     informacion = fiu_flix.informacion_de_contenido(message.chat.id, titulo)
-    bot.api.send_photo(chat_id: message.chat.id, photo: informacion['poster']) if informacion['poster']
+    mostrar_poster(bot, message, informacion['poster'])
     responder(bot, message, Mensajes.informacion(informacion))
   rescue UsuarioNoRegistradoError
     responder(bot, message, MENSAJE_PEDIR_MAIL)
@@ -66,6 +66,12 @@ class Routes
     responder(bot, message, "No tenemos \"#{titulo}\" en el catálogo.")
   rescue ErrorDeApi
     responder(bot, message, MENSAJE_ERROR_TECNICO)
+  end
+
+  def self.mostrar_poster(bot, message, poster)
+    bot.api.send_photo(chat_id: message.chat.id, photo: poster) if poster
+  rescue Telegram::Bot::Exceptions::ResponseError => e
+    SemanticLogger['Routes'].error("No se pudo mandar el póster #{poster}: #{e.message}")
   end
 
   on_message '/start' do |bot, message|

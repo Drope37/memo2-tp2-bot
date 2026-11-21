@@ -88,6 +88,14 @@ def then_telegram_rejects_message(token, message_text)
     .to_return(status: 403, body: body.to_json)
 end
 
+def then_telegram_rejects_photo(token, photo_url)
+  body = { ok: false, error_code: 400, description: 'Bad Request: failed to get HTTP URL content' }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendPhoto")
+    .with(body: { 'chat_id' => '141733544', 'photo' => photo_url })
+    .to_return(status: 400, body: body.to_json)
+end
+
 def then_i_get_photo(token, photo_url)
   body = { ok: true,
            result: { message_id: 13, date: 1_557_782_999, chat: { id: 141_733_544, type: 'private' },
@@ -780,6 +788,21 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
       expect(a_request(:post, "https://api.telegram.org/bot#{token}/sendPhoto")).not_to have_been_made
+    end
+
+    it 'muestra la información aunque Telegram rechace el póster' do
+      token = 'fake_token'
+      when_groq_answers('informacion|Matrix')
+      stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' })
+                                                                   .to_return(status: 200, body: informacion_de_matrix.merge(poster: 'https://posters.test/roto.jpg').to_json)
+
+      when_i_send_text(token, '¿De qué se trata Matrix?')
+      then_telegram_rejects_photo(token, 'https://posters.test/roto.jpg')
+      envio = then_i_get_text(token, mensaje_de_matrix)
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
     end
   end
 end
