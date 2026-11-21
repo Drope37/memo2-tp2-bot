@@ -766,5 +766,20 @@ describe 'BotClient' do
 
       expect([poster, envio]).to all(have_been_requested)
     end
+
+    it 'IC12: muestra solo la información de un contenido sin póster' do
+      token = 'fake_token'
+      when_groq_answers('informacion|Matrix')
+      stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' })
+                                                                   .to_return(status: 200, body: informacion_de_matrix.merge(poster: nil).to_json)
+
+      when_i_send_text(token, '¿De qué se trata Matrix?')
+      envio = then_i_get_text(token, mensaje_de_matrix)
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+      expect(a_request(:post, "https://api.telegram.org/bot#{token}/sendPhoto")).not_to have_been_made
+    end
   end
 end
