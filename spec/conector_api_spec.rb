@@ -218,6 +218,13 @@ describe ConectorApi do
     expect(conector_api.informacion_de_contenido(141_733_544, 'Matrix')).to eq informacion.transform_keys(&:to_s)
   end
 
+  it 'devuelve la URL del póster que manda la API con la información' do
+    informacion = { titulo: 'The Matrix', anio: '1999', poster: 'https://posters.test/matrix.jpg' }
+    stub_request(:get, "#{api_url}/contenidos/informacion").with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion.to_json)
+
+    expect(conector_api.informacion_de_contenido(141_733_544, 'Matrix')['poster']).to eq 'https://posters.test/matrix.jpg'
+  end
+
   it 'loguea el pedido de información con el código de respuesta' do
     logger = instance_double(SemanticLogger::Logger)
     stub_request(:get, "#{api_url}/contenidos/informacion").with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: '{}')
