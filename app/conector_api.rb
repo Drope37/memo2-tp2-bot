@@ -91,6 +91,8 @@ class ConectorApi
     url = "#{@api_url}/contenidos/#{imdb_id}/informacion"
     response = Faraday.get(url, { telegram_id: }, cabeceras)
     @logger.info("GET #{url}: HTTP #{response.status}")
+    raise UsuarioNoRegistradoError if response.status == 403
+
     JSON.parse(response.body)
   end
 

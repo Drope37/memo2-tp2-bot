@@ -281,4 +281,10 @@ describe ConectorApi do
 
     described_class.new(api_url, logger:).informacion_de_contenido_elegido(141_733_544, 'tt0054215')
   end
+
+  it 'lanza UsuarioNoRegistradoError si la cuenta no está registrada al pedir el contenido elegido' do
+    stub_request(:get, "#{api_url}/contenidos/tt0054215/informacion").with(query: { telegram_id: '141733544' }).to_return(status: 403)
+
+    expect { conector_api.informacion_de_contenido_elegido(141_733_544, 'tt0054215') }.to raise_error(UsuarioNoRegistradoError)
+  end
 end
