@@ -851,7 +851,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'IC6: avisa que no encontró información si OMDb no la tiene', skip: 'falta distinguir la información no encontrada del contenido inexistente' do
+    it 'IC6: avisa que no encontró información si OMDb no la tiene' do
       token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' })

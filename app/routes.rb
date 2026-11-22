@@ -55,6 +55,8 @@ class Routes
     responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
   rescue ContenidoInexistenteError
     responder(bot, message, "No tenemos \"#{titulo}\" en el catálogo.")
+  rescue InformacionNoEncontradaError
+    responder(bot, message, "No encontré información sobre \"#{titulo}\".")
   rescue ErrorDeApi
     responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
