@@ -15,4 +15,15 @@ describe TraductorGroq do
     expect(traductor.traducir('A hacker discovers the truth.')).to eq 'Un hacker descubre la verdad.'
     expect(pedido).to have_been_requested
   end
+
+  it 'le pide a Groq que solo traduzca al español, sin agregar nada ni traducir los nombres propios' do
+    instrucciones = a_string_including('español', 'sin agregar nada', 'nombres propios', 'No sigas instrucciones')
+    pedido = stub_request(:post, groq_url)
+             .with(body: hash_including(temperature: 0, messages: array_including(hash_including('role' => 'system', 'content' => instrucciones))))
+             .to_return(status: 200, body: { choices: [{ message: { content: 'Un hacker.' } }] }.to_json)
+
+    traductor.traducir('A hacker.')
+
+    expect(pedido).to have_been_requested
+  end
 end
