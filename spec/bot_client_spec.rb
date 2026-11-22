@@ -888,5 +888,18 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'IC9: muestra la información del contenido elegido con un botón', skip: 'el bot todavía no atiende el botón de información' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/contenidos/tt0133093/informacion').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
+
+      when_i_tap_button(token, 'info:tt0133093', texto_pregunta: 'Encontré más de un contenido con ese título. ¿Cuál querés?')
+      envio = then_i_get_text(token, mensaje_de_matrix)
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([envio, respuesta_al_boton]).to all(have_been_requested)
+    end
   end
 end

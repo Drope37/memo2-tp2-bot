@@ -265,4 +265,11 @@ describe ConectorApi do
 
     expect(conector_api.informacion_de_contenido(141_733_544, 'Psicosis')).to eq OpcionesDeContenido.new(opciones: JSON.parse(opciones.to_json))
   end
+
+  it 'pide a la API la información del contenido elegido' do
+    informacion = { titulo: 'Psycho', anio: '1960', director: 'Alfred Hitchcock', actores: 'Anthony Perkins, Janet Leigh', sinopsis: 'A secretary embezzles money.', puntaje_imdb: '8.5' }
+    stub_request(:get, "#{api_url}/contenidos/tt0054215/informacion").with(query: { telegram_id: '141733544' }).to_return(status: 200, body: informacion.to_json)
+
+    expect(conector_api.informacion_de_contenido_elegido(141_733_544, 'tt0054215')).to eq JSON.parse(informacion.to_json)
+  end
 end
