@@ -1,6 +1,7 @@
 require 'faraday'
 require 'semantic_logger'
 require_relative 'errores'
+require_relative 'opciones_de_contenido'
 
 class ConectorApi
   CABECERA_CORRELATION_ID = 'cid'.freeze
@@ -74,12 +75,13 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
-  def informacion_de_contenido(telegram_id, titulo)
+  def informacion_de_contenido(telegram_id, titulo) # rubocop:disable Metrics/AbcSize
     response = Faraday.get("#{@api_url}/contenidos/informacion", { titulo:, telegram_id: }, cabeceras)
     @logger.info("GET #{@api_url}/contenidos/informacion: HTTP #{response.status}")
     raise UsuarioNoRegistradoError if response.status == 403
     raise InformacionNoEncontradaError if informacion_no_encontrada?(response)
     raise ContenidoInexistenteError if response.status == 404
+    return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if response.status == 300
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir información" unless response.status == 200
 
     JSON.parse(response.body)

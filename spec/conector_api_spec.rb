@@ -258,4 +258,11 @@ describe ConectorApi do
 
     expect { conector_api.informacion_de_contenido(141_733_544, 'Matrix') }.to raise_error(InformacionNoEncontradaError)
   end
+
+  it 'devuelve las opciones si hay varios contenidos con el título pedido' do
+    opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt0155975', tipo: 'pelicula', titulo: 'Psicosis', anio: 1998 }]
+    stub_request(:get, "#{api_url}/contenidos/informacion").with(query: { titulo: 'Psicosis', telegram_id: '141733544' }).to_return(status: 300, body: opciones.to_json)
+
+    expect(conector_api.informacion_de_contenido(141_733_544, 'Psicosis')).to eq OpcionesDeContenido.new(opciones: JSON.parse(opciones.to_json))
+  end
 end

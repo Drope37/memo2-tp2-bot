@@ -119,6 +119,15 @@ def then_i_get_photo(token, photo_url)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def then_i_get_options(token, message_text, botones)
+  teclado = botones.map { |texto, dato| [{ text: texto, callback_data: dato }] }
+  body = { ok: true, result: { message_id: 12, date: 1_557_782_999, chat: { id: 141_733_544, type: 'private' }, text: message_text } }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(body: { 'chat_id' => '141733544', 'text' => message_text, 'reply_markup' => { inline_keyboard: teclado }.to_json })
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
 describe 'BotClient' do
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
@@ -859,6 +868,21 @@ describe 'BotClient' do
 
       when_i_send_text(token, '¿De qué se trata Matrix?')
       envio = then_i_get_text(token, 'No encontré información sobre "Matrix".')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+
+    it 'IC8: ofrece elegir entre los contenidos que tienen el mismo título', skip: 'el bot todavía no muestra las opciones' do
+      token = 'fake_token'
+      when_groq_answers('informacion|Psicosis')
+      opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt0155975', tipo: 'pelicula', titulo: 'Psicosis', anio: 1998 }]
+      stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Psicosis', telegram_id: '141733544' }).to_return(status: 300, body: opciones.to_json)
+
+      when_i_send_text(token, '¿De qué se trata Psicosis?')
+      envio = then_i_get_options(token, 'Encontré más de un contenido con ese título. ¿Cuál querés?',
+                                 [['Película: Psicosis (1960)', 'info:tt0054215'], ['Película: Psicosis (1998)', 'info:tt0155975']])
 
       BotClient.new(token).run_once
 
