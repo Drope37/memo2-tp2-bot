@@ -6,7 +6,7 @@ require_relative 'traductor_groq'
 require_relative 'fiu_flix'
 require_relative 'mensajes'
 
-class Routes # rubocop:disable Metrics/ClassLength
+class Routes
   include Routing
 
   def self.fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
@@ -19,14 +19,6 @@ class Routes # rubocop:disable Metrics/ClassLength
   end
 
   def self.responder(bot, message, texto) = bot.api.send_message(chat_id: message.chat.id, text: texto)
-
-  def self.preguntar_calificacion(bot, pendiente)
-    teclado = Mensajes.teclado_de_calificacion(pendiente['imdb_id'])
-    bot.api.send_message(chat_id: pendiente['telegram_id'], text: Mensajes.pregunta_de_calificacion(pendiente['titulo']), reply_markup: teclado)
-  rescue Telegram::Bot::Exceptions::ResponseError => e
-    SemanticLogger['Routes'].error("No se pudo preguntar la calificación pendiente #{pendiente['id']}: #{e.message}")
-    raise PreguntaFallidaError
-  end
 
   def self.pedido_de(message)
     return Pedido.new(:otra) if message.text.nil?
