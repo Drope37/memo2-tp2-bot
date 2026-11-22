@@ -88,7 +88,9 @@ class ConectorApi
   end
 
   def informacion_de_contenido_elegido(telegram_id, imdb_id)
-    response = Faraday.get("#{@api_url}/contenidos/#{imdb_id}/informacion", { telegram_id: }, cabeceras)
+    url = "#{@api_url}/contenidos/#{imdb_id}/informacion"
+    response = Faraday.get(url, { telegram_id: }, cabeceras)
+    @logger.info("GET #{url}: HTTP #{response.status}")
     JSON.parse(response.body)
   end
 

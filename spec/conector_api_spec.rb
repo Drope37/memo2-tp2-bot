@@ -272,4 +272,13 @@ describe ConectorApi do
 
     expect(conector_api.informacion_de_contenido_elegido(141_733_544, 'tt0054215')).to eq JSON.parse(informacion.to_json)
   end
+
+  it 'loguea el pedido de información del contenido elegido con el código de respuesta' do
+    logger = instance_double(SemanticLogger::Logger)
+    stub_request(:get, "#{api_url}/contenidos/tt0054215/informacion").with(query: { telegram_id: '141733544' }).to_return(status: 200, body: '{}')
+
+    expect(logger).to receive(:info).with("GET #{api_url}/contenidos/tt0054215/informacion: HTTP 200")
+
+    described_class.new(api_url, logger:).informacion_de_contenido_elegido(141_733_544, 'tt0054215')
+  end
 end
