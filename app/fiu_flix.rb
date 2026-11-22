@@ -48,5 +48,7 @@ class FiuFlix
     return informacion unless @traductor
 
     informacion.merge('sinopsis' => @traductor.traducir(informacion['sinopsis']))
+  rescue ErrorDeTraduccion
+    informacion
   end
 end

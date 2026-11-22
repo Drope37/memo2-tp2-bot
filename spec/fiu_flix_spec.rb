@@ -143,4 +143,14 @@ describe FiuFlix do
 
     expect(informacion).to eq({ 'titulo' => 'The Matrix', 'sinopsis' => 'Un hacker.' })
   end
+
+  it 'deja la sinopsis como viene si no se puede traducir' do
+    conector_api = instance_double(ConectorApi, informacion_de_contenido: { 'titulo' => 'The Matrix', 'sinopsis' => 'A hacker.' })
+    traductor = instance_double(TraductorGroq)
+    allow(traductor).to receive(:traducir).and_raise(ErrorDeTraduccion, 'Groq respondió HTTP 500 al traducir')
+
+    informacion = described_class.new(conector_api, traductor:).informacion_de_contenido(141_733_544, 'Matrix')
+
+    expect(informacion).to eq({ 'titulo' => 'The Matrix', 'sinopsis' => 'A hacker.' })
+  end
 end

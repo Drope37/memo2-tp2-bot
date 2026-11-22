@@ -81,6 +81,12 @@ def when_groq_translates(texto, traduccion)
     .to_return(status: 200, body: { choices: [{ message: { content: traduccion } }] }.to_json)
 end
 
+def when_groq_fails_to_translate(texto)
+  stub_request(:post, 'https://api.groq.com/openai/v1/chat/completions')
+    .with(body: /#{Regexp.escape(texto)}/)
+    .to_return(status: 500, body: { error: { message: 'Internal Server Error' } }.to_json)
+end
+
 def then_i_answer_the_button(token)
   stub_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")
     .with(body: { 'callback_query_id' => '4382bfdwdsb323b2d9' })
@@ -825,6 +831,20 @@ describe 'BotClient' do
 
       when_i_send_text(token, '¿De qué se trata Matrix?')
       envio = then_i_get_text(token, mensaje_de_matrix.sub('A hacker discovers that the world he lives in is a simulation.', 'Un hacker descubre que el mundo en el que vive es una simulación.'))
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+
+    it 'IC14: muestra la sinopsis en inglés, como la tiene OMDb, si la traducción falla', skip: 'falta que FiuFlix deje la sinopsis en inglés si la traducción falla' do
+      token = 'fake_token'
+      when_groq_answers('informacion|Matrix')
+      when_groq_fails_to_translate('A hacker discovers that the world he lives in is a simulation.')
+      stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
+
+      when_i_send_text(token, '¿De qué se trata Matrix?')
+      envio = then_i_get_text(token, mensaje_de_matrix.sub('Un hacker descubre que el mundo en el que vive es una simulación.', 'A hacker discovers that the world he lives in is a simulation.'))
 
       BotClient.new(token).run_once
 
