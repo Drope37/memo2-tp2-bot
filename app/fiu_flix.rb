@@ -48,13 +48,16 @@ class FiuFlix
     informacion = @conector_api.informacion_de_contenido(telegram_id, titulo)
     return informacion if @traductor.nil? || informacion.is_a?(OpcionesDeContenido)
 
-    informacion.merge('sinopsis' => @traductor.traducir(informacion['sinopsis']))
-  rescue ErrorDeTraduccion
-    informacion
+    con_sinopsis_traducida(informacion)
   end
 
   def informacion_de_contenido_elegido(telegram_id, imdb_id)
-    informacion = @conector_api.informacion_de_contenido_elegido(telegram_id, imdb_id)
+    con_sinopsis_traducida(@conector_api.informacion_de_contenido_elegido(telegram_id, imdb_id))
+  end
+
+  private
+
+  def con_sinopsis_traducida(informacion)
     informacion.merge('sinopsis' => @traductor.traducir(informacion['sinopsis']))
   rescue ErrorDeTraduccion
     informacion
