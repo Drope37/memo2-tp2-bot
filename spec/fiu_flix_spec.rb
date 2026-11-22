@@ -163,4 +163,13 @@ describe FiuFlix do
 
     expect(described_class.new(conector_api, traductor:).informacion_de_contenido(141_733_544, 'Psicosis')).to eq opciones
   end
+
+  it 'traduce la sinopsis del contenido elegido' do
+    conector_api = instance_double(ConectorApi, informacion_de_contenido_elegido: { 'titulo' => 'Psycho', 'sinopsis' => 'A secretary embezzles money.' })
+    traductor = instance_double(TraductorGroq)
+    allow(traductor).to receive(:traducir).with('A secretary embezzles money.').and_return('Una secretaria roba dinero.')
+
+    expect(described_class.new(conector_api, traductor:).informacion_de_contenido_elegido(141_733_544, 'tt0054215'))
+      .to eq('titulo' => 'Psycho', 'sinopsis' => 'Una secretaria roba dinero.')
+  end
 end
