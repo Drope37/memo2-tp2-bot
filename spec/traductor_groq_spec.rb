@@ -32,4 +32,10 @@ describe TraductorGroq do
 
     expect { traductor.traducir('A hacker.') }.to raise_error(ErrorDeTraduccion, 'Groq respondió HTTP 429 al traducir')
   end
+
+  it 'lanza un error de traducción si Groq no responde a tiempo' do
+    stub_request(:post, groq_url).to_timeout
+
+    expect { traductor.traducir('A hacker.') }.to raise_error(ErrorDeTraduccion, 'Groq no respondió al traducir: execution expired')
+  end
 end
