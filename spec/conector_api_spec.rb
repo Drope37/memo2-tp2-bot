@@ -287,4 +287,11 @@ describe ConectorApi do
 
     expect { conector_api.informacion_de_contenido_elegido(141_733_544, 'tt0054215') }.to raise_error(UsuarioNoRegistradoError)
   end
+
+  it 'lanza InformacionNoEncontradaError si la API no encontró información del contenido elegido' do
+    stub_request(:get, "#{api_url}/contenidos/tt0054215/informacion").with(query: { telegram_id: '141733544' })
+                                                                     .to_return(status: 404, body: { error: 'No hay información del contenido' }.to_json)
+
+    expect { conector_api.informacion_de_contenido_elegido(141_733_544, 'tt0054215') }.to raise_error(InformacionNoEncontradaError)
+  end
 end

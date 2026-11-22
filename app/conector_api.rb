@@ -92,6 +92,7 @@ class ConectorApi
     response = Faraday.get(url, { telegram_id: }, cabeceras)
     @logger.info("GET #{url}: HTTP #{response.status}")
     raise UsuarioNoRegistradoError if response.status == 403
+    raise InformacionNoEncontradaError if informacion_no_encontrada?(response)
 
     JSON.parse(response.body)
   end
