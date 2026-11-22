@@ -889,7 +889,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'IC9: muestra la información del contenido elegido con un botón', skip: 'el bot todavía no atiende el botón de información' do
+    it 'IC9: muestra la información del contenido elegido con un botón' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/contenidos/tt0133093/informacion').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
 

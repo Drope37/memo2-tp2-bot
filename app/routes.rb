@@ -6,7 +6,7 @@ require_relative 'traductor_groq'
 require_relative 'fiu_flix'
 require_relative 'mensajes'
 
-class Routes
+class Routes # rubocop:disable Metrics/ClassLength
   include Routing
 
   def self.fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
@@ -120,6 +120,14 @@ class Routes
     bot.api.send_message(chat_id: callback.message.chat.id, text: "Ya calificaste #{Mensajes.titulo_de_la_pregunta(callback.message.text)}.")
   rescue ErrorDeApi
     bot.api.send_message(chat_id: callback.message.chat.id, text: Mensajes::MENSAJE_ERROR_TECNICO)
+  ensure
+    bot.api.answer_callback_query(callback_query_id: callback.id)
+  end
+
+  on_callback_data_pattern(/\Ainfo:(?<imdb_id>[^:]+)\z/) do |bot, callback, args|
+    informacion = fiu_flix_con_traductor.informacion_de_contenido_elegido(callback.message.chat.id, args['imdb_id'])
+    mostrar_poster(bot, callback.message, informacion['poster'])
+    responder(bot, callback.message, Mensajes.informacion(informacion))
   ensure
     bot.api.answer_callback_query(callback_query_id: callback.id)
   end
