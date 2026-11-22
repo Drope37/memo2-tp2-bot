@@ -172,4 +172,13 @@ describe FiuFlix do
     expect(described_class.new(conector_api, traductor:).informacion_de_contenido_elegido(141_733_544, 'tt0054215'))
       .to eq('titulo' => 'Psycho', 'sinopsis' => 'Una secretaria roba dinero.')
   end
+
+  it 'deja la sinopsis del contenido elegido como viene si no se puede traducir' do
+    conector_api = instance_double(ConectorApi, informacion_de_contenido_elegido: { 'titulo' => 'Psycho', 'sinopsis' => 'A secretary embezzles money.' })
+    traductor = instance_double(TraductorGroq)
+    allow(traductor).to receive(:traducir).and_raise(ErrorDeTraduccion, 'Groq respondió HTTP 503 al traducir')
+
+    expect(described_class.new(conector_api, traductor:).informacion_de_contenido_elegido(141_733_544, 'tt0054215'))
+      .to eq('titulo' => 'Psycho', 'sinopsis' => 'A secretary embezzles money.')
+  end
 end
