@@ -837,7 +837,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'IC14: muestra la sinopsis en inglés, como la tiene OMDb, si la traducción falla', skip: 'falta que FiuFlix deje la sinopsis en inglés si la traducción falla' do
+    it 'IC14: muestra la sinopsis en inglés, como la tiene OMDb, si la traducción falla' do
       token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       when_groq_fails_to_translate('A hacker discovers that the world he lives in is a simulation.')
