@@ -7,4 +7,5 @@ data:
   LOG_LEVEL: debug
   TELEGRAM_USERNAME: atuel_test_bot
   API_URL: https://api.9521.com.ar/atuel-test
+  GROQ_URL: https://api.groq.com/openai/v1/chat/completions
   GROQ_MODEL: openai/gpt-oss-20b

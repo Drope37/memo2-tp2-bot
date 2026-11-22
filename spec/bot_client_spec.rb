@@ -136,7 +136,8 @@ describe 'BotClient' do
 
   describe 'registro' do
     before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
+                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
     end
 
     it 'pide el mail a una cuenta nueva que inicia la conversación' do
@@ -370,7 +371,8 @@ describe 'BotClient' do
 
   describe 'lenguaje natural' do
     before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
+                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
     end
 
     it 'LN1: muestra las novedades si se las piden con otras palabras' do
@@ -624,7 +626,8 @@ describe 'BotClient' do
 
   describe 'recomendación por género' do
     before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
+                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
     end
 
     it 'RG1: recomienda dos contenidos del género que se pide con otras palabras' do
@@ -696,7 +699,8 @@ describe 'BotClient' do
 
   describe 'información de un contenido' do
     before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
+                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
     end
 
     let(:informacion_de_matrix) do

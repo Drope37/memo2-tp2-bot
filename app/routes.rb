@@ -30,7 +30,7 @@ class Routes
   def self.pedido_de(message)
     return Pedido.new(:otra) if message.text.nil?
 
-    clasificador = ClasificadorGroq.new(api_key: ENV.fetch('GROQ_API_KEY'), modelo: ENV.fetch('GROQ_MODEL'))
+    clasificador = ClasificadorGroq.new(url: ENV.fetch('GROQ_URL'), api_key: ENV.fetch('GROQ_API_KEY'), modelo: ENV.fetch('GROQ_MODEL'))
     FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')), clasificador:).interpretar(message.text)
   end
 

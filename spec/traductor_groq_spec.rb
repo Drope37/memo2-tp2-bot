@@ -4,7 +4,7 @@ require_relative '../app/traductor_groq'
 
 describe TraductorGroq do
   let(:groq_url) { 'https://api.groq.com/openai/v1/chat/completions' }
-  let(:traductor) { described_class.new(api_key: 'fake_groq_key', modelo: 'modelo-de-prueba') }
+  let(:traductor) { described_class.new(url: groq_url, api_key: 'fake_groq_key', modelo: 'modelo-de-prueba') }
 
   it 'traduce el texto enviándoselo a Groq' do
     pedido = stub_request(:post, groq_url)

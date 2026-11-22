@@ -4,7 +4,7 @@ require_relative '../app/clasificador_groq'
 
 describe ClasificadorGroq do
   let(:groq_url) { 'https://api.groq.com/openai/v1/chat/completions' }
-  let(:clasificador) { described_class.new(api_key: 'fake_groq_key', modelo: 'modelo-de-prueba') }
+  let(:clasificador) { described_class.new(url: groq_url, api_key: 'fake_groq_key', modelo: 'modelo-de-prueba') }
 
   it 'reconoce un pedido de novedades enviándole a Groq el texto del usuario' do
     pedido = stub_request(:post, groq_url)
@@ -47,7 +47,7 @@ describe ClasificadorGroq do
     expect(logger).to receive(:info).with("POST #{groq_url}: HTTP 200")
     expect(logger).to receive(:info).with('Groq respondió "novedades_semanales": intención novedades_semanales')
 
-    described_class.new(api_key: 'fake_groq_key', modelo: 'modelo-de-prueba', logger:).pedido('¿qué hay de nuevo esta semana?')
+    described_class.new(url: groq_url, api_key: 'fake_groq_key', modelo: 'modelo-de-prueba', logger:).pedido('¿qué hay de nuevo esta semana?')
   end
 
   it 'reconoce un pedido de recomendación con el género que nombra el usuario' do
