@@ -294,4 +294,10 @@ describe ConectorApi do
 
     expect { conector_api.informacion_de_contenido_elegido(141_733_544, 'tt0054215') }.to raise_error(InformacionNoEncontradaError)
   end
+
+  it 'lanza ErrorDeApi si la API falla al pedir el contenido elegido' do
+    stub_request(:get, "#{api_url}/contenidos/tt0054215/informacion").with(query: { telegram_id: '141733544' }).to_return(status: 503)
+
+    expect { conector_api.informacion_de_contenido_elegido(141_733_544, 'tt0054215') }.to raise_error(ErrorDeApi, 'La API respondió HTTP 503 al pedir información')
+  end
 end
