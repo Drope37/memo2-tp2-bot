@@ -1,4 +1,5 @@
 require_relative 'errores'
+require_relative 'opciones_de_contenido'
 
 class FiuFlix
   def initialize(conector_api, clasificador: nil, traductor: nil)
@@ -45,7 +46,7 @@ class FiuFlix
 
   def informacion_de_contenido(telegram_id, titulo)
     informacion = @conector_api.informacion_de_contenido(telegram_id, titulo)
-    return informacion unless @traductor
+    return informacion if @traductor.nil? || informacion.is_a?(OpcionesDeContenido)
 
     informacion.merge('sinopsis' => @traductor.traducir(informacion['sinopsis']))
   rescue ErrorDeTraduccion

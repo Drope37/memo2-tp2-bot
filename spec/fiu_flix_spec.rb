@@ -153,4 +153,14 @@ describe FiuFlix do
 
     expect(informacion).to eq({ 'titulo' => 'The Matrix', 'sinopsis' => 'A hacker.' })
   end
+
+  it 'devuelve las opciones sin traducir cuando hay varios contenidos con el título pedido' do
+    opciones = OpcionesDeContenido.new(opciones: [{ 'imdb_id' => 'tt0054215', 'tipo' => 'pelicula', 'titulo' => 'Psicosis', 'anio' => 1960 }])
+    conector_api = instance_double(ConectorApi, informacion_de_contenido: opciones)
+    traductor = instance_double(TraductorGroq)
+
+    expect(traductor).not_to receive(:traducir)
+
+    expect(described_class.new(conector_api, traductor:).informacion_de_contenido(141_733_544, 'Psicosis')).to eq opciones
+  end
 end
