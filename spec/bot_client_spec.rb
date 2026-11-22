@@ -46,6 +46,7 @@ end
 
 def when_groq_answers(content)
   stub_request(:post, 'https://api.groq.com/openai/v1/chat/completions')
+    .with(body: hash_including(messages: array_including(hash_including('role' => 'system', 'content' => ClasificadorGroq::INSTRUCCIONES))))
     .to_return(status: 200, body: { choices: [{ message: { content: } }] }.to_json)
 end
 
@@ -701,6 +702,7 @@ describe 'BotClient' do
     before :each do
       stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
                                           'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
+      when_groq_translates('A hacker discovers that the world he lives in is a simulation.', 'Un hacker descubre que el mundo en el que vive es una simulación.')
     end
 
     let(:informacion_de_matrix) do
@@ -713,7 +715,7 @@ describe 'BotClient' do
         "Dirección: Lana Wachowski, Lilly Wachowski\n" \
         "Actores: Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss\n" \
         "Puntaje en IMDb: 8.7\n\n" \
-        'A hacker discovers that the world he lives in is a simulation.'
+        'Un hacker descubre que el mundo en el que vive es una simulación.'
     end
 
     it 'IC1: muestra la información de una película' do
@@ -815,7 +817,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'IC13: muestra la sinopsis traducida al español', skip: 'falta traducir la sinopsis con TraductorGroq' do
+    it 'IC13: muestra la sinopsis traducida al español' do
       token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       when_groq_translates('A hacker discovers that the world he lives in is a simulation.', 'Un hacker descubre que el mundo en el que vive es una simulación.')

@@ -2,10 +2,11 @@ require "#{File.dirname(__FILE__)}/../lib/routing"
 require "#{File.dirname(__FILE__)}/../lib/version"
 require_relative 'conector_api'
 require_relative 'clasificador_groq'
+require_relative 'traductor_groq'
 require_relative 'fiu_flix'
 require_relative 'mensajes'
 
-class Routes
+class Routes # rubocop:disable Metrics/ClassLength
   include Routing
 
   def self.fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
@@ -52,8 +53,9 @@ class Routes
     responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
 
-  def self.mostrar_informacion(bot, message, titulo)
-    informacion = fiu_flix.informacion_de_contenido(message.chat.id, titulo)
+  def self.mostrar_informacion(bot, message, titulo) # rubocop:disable Metrics/AbcSize
+    traductor = TraductorGroq.new(url: ENV.fetch('GROQ_URL'), api_key: ENV.fetch('GROQ_API_KEY'), modelo: ENV.fetch('GROQ_MODEL'))
+    informacion = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')), traductor:).informacion_de_contenido(message.chat.id, titulo)
     mostrar_poster(bot, message, informacion['poster'])
     responder(bot, message, Mensajes.informacion(informacion))
   rescue UsuarioNoRegistradoError
