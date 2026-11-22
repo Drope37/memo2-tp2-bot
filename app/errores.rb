@@ -27,3 +27,6 @@ end
 
 class ContenidoInexistenteError < StandardError
 end
+
+class ErrorDeTraduccion < StandardError
+end

@@ -26,4 +26,10 @@ describe TraductorGroq do
 
     expect(pedido).to have_been_requested
   end
+
+  it 'lanza un error de traducción si Groq no responde bien' do
+    stub_request(:post, groq_url).to_return(status: 429, body: { error: { message: 'Rate limit reached' } }.to_json)
+
+    expect { traductor.traducir('A hacker.') }.to raise_error(ErrorDeTraduccion, 'Groq respondió HTTP 429 al traducir')
+  end
 end
