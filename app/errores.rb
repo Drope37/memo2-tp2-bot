@@ -30,3 +30,6 @@ end
 
 class ErrorDeTraduccion < StandardError
 end
+
+class InformacionNoEncontradaError < StandardError
+end

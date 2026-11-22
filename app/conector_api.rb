@@ -78,6 +78,7 @@ class ConectorApi
     response = Faraday.get("#{@api_url}/contenidos/informacion", { titulo:, telegram_id: }, cabeceras)
     @logger.info("GET #{@api_url}/contenidos/informacion: HTTP #{response.status}")
     raise UsuarioNoRegistradoError if response.status == 403
+    raise InformacionNoEncontradaError if informacion_no_encontrada?(response)
     raise ContenidoInexistenteError if response.status == 404
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir información" unless response.status == 200
 
@@ -85,6 +86,12 @@ class ConectorApi
   end
 
   private
+
+  def informacion_no_encontrada?(response)
+    response.status == 404 && JSON.parse(response.body.to_s)['error'] == 'No hay información del contenido'
+  rescue JSON::ParserError
+    false
+  end
 
   def mail_ya_registrado?(response)
     response.status == 409 && JSON.parse(response.body.to_s)['error'] == 'El mail ya está registrado'
