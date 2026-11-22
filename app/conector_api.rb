@@ -75,19 +75,23 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
-  def informacion_de_contenido(telegram_id, titulo) # rubocop:disable Metrics/AbcSize
+  def informacion_de_contenido(telegram_id, titulo)
     response = Faraday.get("#{@api_url}/contenidos/informacion", { titulo:, telegram_id: }, cabeceras)
-    @logger.info("GET #{@api_url}/contenidos/informacion: HTTP #{response.status}")
-    raise UsuarioNoRegistradoError if response.status == 403
-    raise InformacionNoEncontradaError if informacion_no_encontrada?(response)
-    raise ContenidoInexistenteError if response.status == 404
-    return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if response.status == 300
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir información" unless response.status == 200
+    estado = response.status
+    @logger.info("GET #{@api_url}/contenidos/informacion: HTTP #{estado}")
+    raise UsuarioNoRegistradoError if estado == 403
+    raise error_de_contenido_no_encontrado(response) if estado == 404
+    return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if estado == 300
+    raise ErrorDeApi, "La API respondió HTTP #{estado} al pedir información" unless estado == 200
 
     JSON.parse(response.body)
   end
 
   private
+
+  def error_de_contenido_no_encontrado(response)
+    informacion_no_encontrada?(response) ? InformacionNoEncontradaError : ContenidoInexistenteError
+  end
 
   def informacion_no_encontrada?(response)
     response.status == 404 && JSON.parse(response.body.to_s)['error'] == 'No hay información del contenido'
