@@ -101,6 +101,8 @@ class Routes
     informacion = fiu_flix_con_traductor.informacion_de_contenido_elegido(callback.message.chat.id, args['imdb_id'])
     mostrar_poster(bot, callback.message, informacion['poster'])
     responder(bot, callback.message, Mensajes.informacion(informacion))
+  rescue ErrorDeApi
+    responder(bot, callback.message, Mensajes::MENSAJE_ERROR_TECNICO)
   ensure
     bot.api.answer_callback_query(callback_query_id: callback.id)
   end

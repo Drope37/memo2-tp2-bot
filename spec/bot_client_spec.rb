@@ -901,5 +901,18 @@ describe 'BotClient' do
 
       expect([envio, respuesta_al_boton]).to all(have_been_requested)
     end
+
+    it 'avisa que hubo un problema técnico si la API falla al pedir el contenido elegido' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/contenidos/tt0133093/informacion').with(query: { telegram_id: '141733544' }).to_return(status: 503)
+
+      when_i_tap_button(token, 'info:tt0133093', texto_pregunta: 'Encontré más de un contenido con ese título. ¿Cuál querés?')
+      envio = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([envio, respuesta_al_boton]).to all(have_been_requested)
+    end
   end
 end
