@@ -2,6 +2,7 @@ require 'spec_helper'
 require_relative '../app/fiu_flix'
 require_relative '../app/conector_api'
 require_relative '../app/clasificador_groq'
+require_relative '../app/traductor_groq'
 
 describe FiuFlix do
   it 'pide el mail a una cuenta no registrada' do
@@ -130,5 +131,16 @@ describe FiuFlix do
     allow(conector_api).to receive(:informacion_de_contenido).with(141_733_544, 'Matrix').and_return(informacion)
 
     expect(described_class.new(conector_api).informacion_de_contenido(141_733_544, 'Matrix')).to eq informacion
+  end
+
+  it 'traduce la sinopsis de la información de un contenido' do
+    conector_api = instance_double(ConectorApi)
+    traductor = instance_double(TraductorGroq)
+    allow(conector_api).to receive(:informacion_de_contenido).with(141_733_544, 'Matrix').and_return({ 'titulo' => 'The Matrix', 'sinopsis' => 'A hacker.' })
+    allow(traductor).to receive(:traducir).with('A hacker.').and_return('Un hacker.')
+
+    informacion = described_class.new(conector_api, traductor:).informacion_de_contenido(141_733_544, 'Matrix')
+
+    expect(informacion).to eq({ 'titulo' => 'The Matrix', 'sinopsis' => 'Un hacker.' })
   end
 end

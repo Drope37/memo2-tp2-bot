@@ -1,9 +1,10 @@
 require_relative 'errores'
 
 class FiuFlix
-  def initialize(conector_api, clasificador: nil)
+  def initialize(conector_api, clasificador: nil, traductor: nil)
     @conector_api = conector_api
     @clasificador = clasificador
+    @traductor = traductor
   end
 
   def necesita_mail?(user_id)
@@ -43,6 +44,9 @@ class FiuFlix
   end
 
   def informacion_de_contenido(telegram_id, titulo)
-    @conector_api.informacion_de_contenido(telegram_id, titulo)
+    informacion = @conector_api.informacion_de_contenido(telegram_id, titulo)
+    return informacion unless @traductor
+
+    informacion.merge('sinopsis' => @traductor.traducir(informacion['sinopsis']))
   end
 end

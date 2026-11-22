@@ -74,6 +74,12 @@ def when_i_tap_button(token, callback_data, texto_pregunta: '¿Qué te pareció 
     .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
 end
 
+def when_groq_translates(texto, traduccion)
+  stub_request(:post, 'https://api.groq.com/openai/v1/chat/completions')
+    .with(body: /#{Regexp.escape(texto)}/)
+    .to_return(status: 200, body: { choices: [{ message: { content: traduccion } }] }.to_json)
+end
+
 def then_i_answer_the_button(token)
   stub_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")
     .with(body: { 'callback_query_id' => '4382bfdwdsb323b2d9' })
@@ -799,6 +805,20 @@ describe 'BotClient' do
       when_i_send_text(token, '¿De qué se trata Matrix?')
       then_telegram_rejects_photo(token, 'https://posters.test/roto.jpg')
       envio = then_i_get_text(token, mensaje_de_matrix)
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+
+    it 'IC13: muestra la sinopsis traducida al español', skip: 'falta traducir la sinopsis con TraductorGroq' do
+      token = 'fake_token'
+      when_groq_answers('informacion|Matrix')
+      when_groq_translates('A hacker discovers that the world he lives in is a simulation.', 'Un hacker descubre que el mundo en el que vive es una simulación.')
+      stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
+
+      when_i_send_text(token, '¿De qué se trata Matrix?')
+      envio = then_i_get_text(token, mensaje_de_matrix.sub('A hacker discovers that the world he lives in is a simulation.', 'Un hacker descubre que el mundo en el que vive es una simulación.'))
 
       BotClient.new(token).run_once
 
