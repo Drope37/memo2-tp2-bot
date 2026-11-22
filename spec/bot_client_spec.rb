@@ -874,7 +874,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'IC8: ofrece elegir entre los contenidos que tienen el mismo título', skip: 'el bot todavía no muestra las opciones' do
+    it 'IC8: ofrece elegir entre los contenidos que tienen el mismo título' do
       token = 'fake_token'
       when_groq_answers('informacion|Psicosis')
       opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt0155975', tipo: 'pelicula', titulo: 'Psicosis', anio: 1998 }]

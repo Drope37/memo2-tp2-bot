@@ -2,6 +2,8 @@ module Mensajes
   MENSAJE_ERROR_TECNICO = 'Hubo un problema técnico, probá de nuevo más tarde.'.freeze
   MENSAJE_BIENVENIDA = '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.'.freeze
   MENSAJE_PEDIR_MAIL = 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?'.freeze
+  MENSAJE_ELEGIR_CONTENIDO = 'Encontré más de un contenido con ese título. ¿Cuál querés?'.freeze
+  TIPOS_DE_CONTENIDO = { 'pelicula' => 'Película', 'serie' => 'Serie', 'miniserie' => 'Miniserie' }.freeze
 
   def self.lista_de_contenidos(contenidos)
     contenidos.map { |contenido| "- #{contenido['titulo']} (#{contenido['generos'].join(', ')})" }.join("\n")
@@ -26,6 +28,14 @@ module Mensajes
       Telegram::Bot::Types::InlineKeyboardButton.new(text: puntaje.to_s, callback_data: "calificar:#{imdb_id}:#{puntaje}")
     end
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [botones])
+  end
+
+  def self.teclado_de_opciones(opciones)
+    botones = opciones.map do |opcion|
+      texto = "#{TIPOS_DE_CONTENIDO.fetch(opcion['tipo'])}: #{opcion['titulo']} (#{opcion['anio']})"
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: texto, callback_data: "info:#{opcion['imdb_id']}")]
+    end
+    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
   end
 
   def self.titulo_de_la_pregunta(texto) = texto[/\A¿Qué te pareció (.+)\?\z/, 1]
