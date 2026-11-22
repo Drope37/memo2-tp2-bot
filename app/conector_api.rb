@@ -75,10 +75,16 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
-  def informacion_de_contenido(telegram_id, titulo)
-    response = Faraday.get("#{@api_url}/contenidos/informacion", { titulo:, telegram_id: }, cabeceras)
+  def informacion_de_contenido(telegram_id, titulo) = pedir_informacion("#{@api_url}/contenidos/informacion", { titulo:, telegram_id: })
+
+  def informacion_de_contenido_elegido(telegram_id, imdb_id) = pedir_informacion("#{@api_url}/contenidos/#{imdb_id}/informacion", { telegram_id: })
+
+  private
+
+  def pedir_informacion(url, parametros)
+    response = Faraday.get(url, parametros, cabeceras)
     estado = response.status
-    @logger.info("GET #{@api_url}/contenidos/informacion: HTTP #{estado}")
+    @logger.info("GET #{url}: HTTP #{estado}")
     raise UsuarioNoRegistradoError if estado == 403
     raise error_de_contenido_no_encontrado(response) if estado == 404
     return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if estado == 300
@@ -86,19 +92,6 @@ class ConectorApi
 
     JSON.parse(response.body)
   end
-
-  def informacion_de_contenido_elegido(telegram_id, imdb_id)
-    url = "#{@api_url}/contenidos/#{imdb_id}/informacion"
-    response = Faraday.get(url, { telegram_id: }, cabeceras)
-    @logger.info("GET #{url}: HTTP #{response.status}")
-    raise UsuarioNoRegistradoError if response.status == 403
-    raise InformacionNoEncontradaError if informacion_no_encontrada?(response)
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir información" unless response.status == 200
-
-    JSON.parse(response.body)
-  end
-
-  private
 
   def error_de_contenido_no_encontrado(response)
     informacion_no_encontrada?(response) ? InformacionNoEncontradaError : ContenidoInexistenteError
