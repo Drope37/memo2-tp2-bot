@@ -719,8 +719,7 @@ describe 'BotClient' do
                                           'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
     end
 
-    it 'muestra las recomendaciones cruzadas cuando el usuario no pide un género específico',
-       pending: 'el bot todavía no reconoce los pedidos de recomendaciones sin género' do
+    it 'muestra las recomendaciones cruzadas cuando el usuario no pide un género específico' do
       token = 'fake_token'
       when_i_send_text(token, 'recomendame algo')
       when_groq_answers('recomendacion')

@@ -192,6 +192,14 @@ describe ConectorApi do
     expect(conector_api.recomendaciones(141_733_544, 'Acción')).to eq [{ 'titulo' => 'Matrix', 'generos' => ['Acción'] }]
   end
 
+  it 'pide una recomendación cruzada enviando solo el telegram_id y sin género' do
+    stub_request(:get, "#{api_url}/recomendaciones")
+      .with(query: { telegram_id: '141733544' })
+      .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'] }].to_json)
+
+    expect(conector_api.recomendaciones(141_733_544, nil)).to eq [{ 'titulo' => 'Matrix', 'generos' => ['Acción'] }]
+  end
+
   it 'lanza GeneroNoConfiguradoError si la API responde que el género no está configurado' do
     stub_request(:get, "#{api_url}/recomendaciones").with(query: { telegram_id: '141733544', genero: 'Comedia' }).to_return(status: 400)
 
