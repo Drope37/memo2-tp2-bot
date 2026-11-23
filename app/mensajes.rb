@@ -3,6 +3,7 @@ module Mensajes
   MENSAJE_BIENVENIDA = '¡Hola! Soy el bot de FiuFlix 🎬 Para empezar, pasame el mail con el que estás registrado en Netflix.'.freeze
   MENSAJE_PEDIR_MAIL = 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?'.freeze
   MENSAJE_ELEGIR_CONTENIDO = 'Encontré más de un contenido con ese título. ¿Cuál querés?'.freeze
+  MENSAJE_INFORMACION_NO_ENCONTRADA = 'No encontré información sobre ese contenido.'.freeze
   TIPOS_DE_CONTENIDO = { 'pelicula' => 'Película', 'serie' => 'Serie', 'miniserie' => 'Miniserie' }.freeze
 
   def self.lista_de_contenidos(contenidos)

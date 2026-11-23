@@ -976,6 +976,20 @@ describe 'BotClient' do
       expect([envio, respuesta_al_boton]).to all(have_been_requested)
     end
 
+    it 'avisa que no encontró información del contenido elegido si OMDb no la tiene' do
+      token = 'fake_token'
+      stub_request(:get, 'https://api.test/contenidos/tt0133093/informacion').with(query: { telegram_id: '141733544' })
+                                                                             .to_return(status: 404, body: { error: 'No hay información del contenido' }.to_json)
+
+      when_i_tap_button(token, 'info:tt0133093', texto_pregunta: 'Encontré más de un contenido con ese título. ¿Cuál querés?')
+      envio = then_i_get_text(token, 'No encontré información sobre ese contenido.')
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([envio, respuesta_al_boton]).to all(have_been_requested)
+    end
+
     it 'muestra el tipo de cada opción cuando el título se repite entre contenidos de distinto tipo' do
       token = 'fake_token'
       when_groq_answers('informacion|Psicosis')
