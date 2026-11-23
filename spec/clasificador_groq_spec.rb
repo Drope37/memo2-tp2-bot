@@ -56,10 +56,21 @@ describe ClasificadorGroq do
     expect(clasificador.pedido('recomendame una de acción')).to eq Pedido.new(:recomendacion, 'Acción')
   end
 
-  it 'toma como otra cosa un pedido de recomendación que no trae el género' do
-    stub_request(:post, groq_url).to_return(status: 200, body: { choices: [{ message: { content: 'recomendacion' } }] }.to_json)
+  it 'reconoce un pedido de recomendación sin género' do
+    stub_request(:post, groq_url)
+      .to_return(status: 200, body: { choices: [{ message: { content: 'recomendacion' } }] }.to_json)
 
-    expect(clasificador.pedido('recomendame algo')).to eq Pedido.new(:otra)
+    expect(clasificador.pedido('recomendame algo')).to eq Pedido.new(:recomendacion)
+  end
+
+  it 'le pide a Groq la etiqueta de recomendación si el usuario no nombra un género' do
+    instruccion = a_string_including('recomendacion (el usuario pide una recomendación sin nombrar un género)')
+    pedido = stub_request(:post, groq_url)
+             .with(body: hash_including(messages: array_including(hash_including('role' => 'system', 'content' => instruccion))))
+             .to_return(status: 200, body: { choices: [{ message: { content: 'recomendacion' } }] }.to_json)
+    clasificador.pedido('¿qué me recomendás?')
+
+    expect(pedido).to have_been_requested
   end
 
   it 'reconoce un pedido de información con el título que nombra el usuario' do

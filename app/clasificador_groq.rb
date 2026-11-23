@@ -7,7 +7,8 @@ require_relative 'pedido'
 class ClasificadorGroq
   INSTRUCCIONES = 'Sos el clasificador de pedidos del bot de FiuFlix. Respondé solo con una de estas etiquetas, sin ningún otro texto: ' \
                   'novedades_semanales (el usuario pide las novedades de la semana). ' \
-                  'recomendacion|<género> (el usuario pide que le recomiendesn algo de un género; escribí el género en castellano, ' \
+                  'recomendacion (el usuario pide una recomendación sin nombrar un género), ' \
+                  'recomendacion|<género> (el usuario pide una recomendación y nombra un género; escribí el género en castellano, ' \
                   'con mayúscula inicial y tildes, por ejemplo recomendacion|Ciencia ficción), ' \
                   'informacion|<título> (el usuario pide información sobre una película, serie o miniserie; copiá el título tal como lo escribió ' \
                   'el usuario, sin traducirlo, completarlo ni corregirlo, por ejemplo informacion|Matrix) u otra (cualquier otra cosa). ' \
@@ -37,7 +38,7 @@ class ClasificadorGroq
   def pedido_desde(etiqueta)
     intencion, argumento = etiqueta.to_s.split('|', 2)
     return Pedido.new(:novedades_semanales) if intencion == 'novedades_semanales'
-    return Pedido.new(:recomendacion, argumento.strip) if intencion == 'recomendacion' && argumento
+    return Pedido.new(:recomendacion, argumento&.strip) if intencion == 'recomendacion'
     return Pedido.new(intencion: :informacion, titulo: argumento.strip) if intencion == 'informacion' && argumento
 
     Pedido.new(:otra)
