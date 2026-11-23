@@ -713,6 +713,27 @@ describe 'BotClient' do
     end
   end
 
+  describe 'recomendación cruzada' do
+    before :each do
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
+                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
+    end
+
+    it 'muestra las recomendaciones cruzadas cuando el usuario no pide un género específico',
+       pending: 'el bot todavía no reconoce los pedidos de recomendaciones sin género' do
+      token = 'fake_token'
+      when_i_send_text(token, 'recomendame algo')
+      when_groq_answers('recomendacion')
+      recomendados = [{ titulo: 'Titanic', generos: ['Romance'] }, { titulo: 'Gladiador', generos: ['Acción'] }]
+      consulta = stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: recomendados.to_json)
+      envio = then_i_get_text(token, "Te recomiendo:\n- Titanic (Romance)\n- Gladiador (Acción)")
+
+      BotClient.new(token).run_once
+
+      expect([consulta, envio]).to all(have_been_requested)
+    end
+  end
+
   describe 'información de un contenido' do
     before :each do
       stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
