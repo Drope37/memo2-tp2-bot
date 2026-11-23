@@ -914,5 +914,21 @@ describe 'BotClient' do
 
       expect([envio, respuesta_al_boton]).to all(have_been_requested)
     end
+
+    it 'muestra el tipo de cada opción cuando el título se repite entre contenidos de distinto tipo' do
+      token = 'fake_token'
+      when_groq_answers('informacion|Psicosis')
+      opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt5000001', tipo: 'serie', titulo: 'Psicosis', anio: 2017 },
+                  { imdb_id: 'tt5000002', tipo: 'miniserie', titulo: 'Psicosis', anio: 2019 }]
+      stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Psicosis', telegram_id: '141733544' }).to_return(status: 300, body: opciones.to_json)
+
+      when_i_send_text(token, '¿De qué se trata Psicosis?')
+      envio = then_i_get_options(token, 'Encontré más de un contenido con ese título. ¿Cuál querés?',
+                                 [['Película: Psicosis (1960)', 'info:tt0054215'], ['Serie: Psicosis (2017)', 'info:tt5000001'], ['Miniserie: Psicosis (2019)', 'info:tt5000002']])
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
