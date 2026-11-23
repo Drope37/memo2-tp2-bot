@@ -731,6 +731,19 @@ describe 'BotClient' do
 
       expect([consulta, envio]).to all(have_been_requested)
     end
+
+    it 'sugiere pedir novedades no hay recomendaciones cruzadas' do
+      token = 'fake_token'
+      when_groq_answers('recomendacion')
+      stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: [].to_json)
+
+      when_i_send_text(token, 'recomendame algo')
+      envio = then_i_get_text(token, 'Todavía no tengo una recomendación para vos. Si querés, preguntame por las novedades de la semana.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 
   describe 'información de un contenido' do

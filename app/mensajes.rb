@@ -16,9 +16,10 @@ module Mensajes
   end
 
   def self.recomendacion(recomendados, genero)
-    return "Ya viste todo lo que tenemos de #{genero}." if recomendados.empty?
+    return "Te recomiendo:\n#{lista_de_contenidos(recomendados)}" unless recomendados.empty?
+    return "Ya viste todo lo que tenemos de #{genero}." unless genero.nil?
 
-    "Te recomiendo:\n#{lista_de_contenidos(recomendados)}"
+    'Todavía no tengo una recomendación para vos. Si querés, preguntame por las novedades de la semana.'
   end
 
   def self.pregunta_de_calificacion(titulo) = "¿Qué te pareció #{titulo}?"
