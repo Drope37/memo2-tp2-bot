@@ -6,5 +6,7 @@ module RespuestasDeLista
     responder(bot, message, Mensajes.lista_para_ver(lista))
   rescue UsuarioNoRegistradoError
     responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
+  rescue ErrorDeApi
+    responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
 end
