@@ -695,7 +695,7 @@ describe 'BotClient' do
       stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 200, body: recomendados.to_json)
 
       when_i_send_text(token, 'recomendame una de acción')
-      envio = then_i_get_text(token, "Te recomiendo:\n- Matrix (Acción)\n- Duro de Matar (Acción)")
+      envio = then_i_get_text(token, "Te recomiendo:\n1. Matrix (Acción)\n2. Duro de Matar (Acción)")
 
       BotClient.new(token).run_once
 
@@ -767,7 +767,7 @@ describe 'BotClient' do
       when_groq_answers('recomendacion')
       recomendados = [{ titulo: 'Titanic', generos: ['Romance'] }, { titulo: 'Gladiador', generos: ['Acción'] }]
       consulta = stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: recomendados.to_json)
-      envio = then_i_get_text(token, "Te recomiendo:\n- Titanic (Romance)\n- Gladiador (Acción)")
+      envio = then_i_get_text(token, "Te recomiendo:\n1. Titanic (Romance)\n2. Gladiador (Acción)")
 
       BotClient.new(token).run_once
 

@@ -29,6 +29,10 @@ module Mensajes
     contenidos.map { |contenido| "- #{contenido['titulo']} (#{contenido['generos'].join(', ')})" }.join("\n")
   end
 
+  def self.lista_numerada_de_contenidos(contenidos)
+    contenidos.each_with_index.map { |contenido, posicion| "#{posicion + 1}. #{contenido['titulo']} (#{contenido['generos'].join(', ')})" }.join("\n")
+  end
+
   def self.novedades(novedades)
     return 'No hay novedades esta semana.' if novedades.empty?
 
@@ -44,7 +48,7 @@ module Mensajes
   end
 
   def self.recomendacion(recomendados, genero)
-    return "Te recomiendo:\n#{lista_de_contenidos(recomendados)}" unless recomendados.empty?
+    return "Te recomiendo:\n#{lista_numerada_de_contenidos(recomendados)}" unless recomendados.empty?
     return "Ya viste todo lo que tenemos de #{genero}." unless genero.nil?
 
     'Todavía no tengo una recomendación para vos. Si querés, preguntame por las novedades de la semana.'
