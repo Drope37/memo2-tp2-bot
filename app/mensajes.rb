@@ -34,18 +34,17 @@ module Mensajes
 
   def self.teclado_de_opciones(opciones)
     botones = opciones.map do |opcion|
-      texto = "#{TIPOS_DE_CONTENIDO.fetch(opcion['tipo'])}: #{opcion['titulo']} (#{opcion['anio']})"
-      [Telegram::Bot::Types::InlineKeyboardButton.new(text: texto, callback_data: "info:#{opcion['imdb_id']}")]
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: contenido_resumido(opcion), callback_data: "info:#{opcion['imdb_id']}")]
     end
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
   end
 
   def self.lista_para_ver(contenidos)
-    lineas = contenidos.each_with_index.map do |contenido, posicion|
-      "#{posicion + 1}. #{TIPOS_DE_CONTENIDO.fetch(contenido['tipo'])}: #{contenido['titulo']} (#{contenido['anio']})"
-    end
+    lineas = contenidos.each_with_index.map { |contenido, posicion| "#{posicion + 1}. #{contenido_resumido(contenido)}" }
     "Tu lista para ver:\n#{lineas.join("\n")}"
   end
+
+  def self.contenido_resumido(contenido) = "#{TIPOS_DE_CONTENIDO.fetch(contenido['tipo'])}: #{contenido['titulo']} (#{contenido['anio']})"
 
   def self.titulo_de_la_pregunta(texto) = texto[/\A¿Qué te pareció (.+)\?\z/, 1]
 
