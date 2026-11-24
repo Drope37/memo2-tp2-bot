@@ -395,4 +395,13 @@ describe ConectorApi do
     expect(conector_api.novedades_semanales(141_733_544))
       .to eq [{ 'titulo' => 'Dark', 'generos' => ['Ciencia ficción'], 'capitulos_nuevos' => true, 'temporada' => 2 }]
   end
+
+  it 'pide a la API agregar a la lista para ver los contenidos elegidos' do
+    respuesta = { agregados: [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }], ya_en_la_lista: [] }
+    stub_request(:post, "#{api_url}/lista-para-ver").with(body: { telegram_id: 141_733_544, imdb_ids: ['tt0054215'] }.to_json)
+                                                    .to_return(status: 201, body: respuesta.to_json)
+
+    expect(conector_api.agregar_a_lista_elegidos(141_733_544, ['tt0054215']))
+      .to eq('agregados' => [{ 'imdb_id' => 'tt0054215', 'tipo' => 'pelicula', 'titulo' => 'Psicosis', 'anio' => 1960 }], 'ya_en_la_lista' => [])
+  end
 end

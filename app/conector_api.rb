@@ -73,6 +73,8 @@ class ConectorApi
 
   def agregar_a_lista_por_titulo(telegram_id, titulo) = agregar_a_lista({ telegram_id:, titulo: })
 
+  def agregar_a_lista_elegidos(telegram_id, imdb_ids) = agregar_a_lista({ telegram_id:, imdb_ids: })
+
   def informacion_de_contenido(telegram_id, titulo) = pedir_informacion('/contenidos/informacion', { titulo:, telegram_id: })
 
   def informacion_de_contenido_elegido(telegram_id, imdb_id) = pedir_informacion("/contenidos/#{imdb_id}/informacion", { telegram_id: })
