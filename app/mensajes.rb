@@ -4,6 +4,7 @@ module Mensajes
   MENSAJE_PEDIR_MAIL = 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?'.freeze
   MENSAJE_ELEGIR_CONTENIDO = 'Encontré más de un contenido con ese título. ¿Cuál querés?'.freeze
   MENSAJE_INFORMACION_NO_ENCONTRADA = 'No encontré información sobre ese contenido.'.freeze
+  MENSAJE_LISTA_PARA_VER_VACIA = 'Tu lista para ver está vacía.'.freeze
   TIPOS_DE_CONTENIDO = { 'pelicula' => 'Película', 'serie' => 'Serie', 'miniserie' => 'Miniserie' }.freeze
 
   def self.lista_de_contenidos(contenidos)
@@ -40,6 +41,8 @@ module Mensajes
   end
 
   def self.lista_para_ver(contenidos)
+    return MENSAJE_LISTA_PARA_VER_VACIA if contenidos.empty?
+
     lineas = contenidos.each_with_index.map { |contenido, posicion| "#{posicion + 1}. #{contenido_resumido(contenido)}" }
     "Tu lista para ver:\n#{lineas.join("\n")}"
   end

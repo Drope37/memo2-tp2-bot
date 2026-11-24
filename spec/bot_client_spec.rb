@@ -1026,5 +1026,18 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'LV9: avisa que la lista para ver está vacía' do
+      token = 'fake_token'
+      when_groq_answers('ver_lista')
+      stub_request(:get, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: '[]')
+
+      when_i_send_text(token, 'mostrame mi lista')
+      envio = then_i_get_text(token, 'Tu lista para ver está vacía.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
