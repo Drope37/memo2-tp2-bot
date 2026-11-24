@@ -16,6 +16,6 @@ module RespuestasDeLista
   rescue ContenidoYaEnListaError
     responder(bot, message, "#{titulo} ya está en tu lista para ver.")
   rescue ContenidoInexistenteError
-    responder(bot, message, "No tenemos \"#{titulo}\" en el catálogo.")
+    responder(bot, message, Mensajes.no_esta_en_el_catalogo(titulo))
   end
 end
