@@ -20,6 +20,10 @@ module Mensajes
 
   MENSAJE_PEDIDO_NO_ENTENDIDO = "No puedo ayudarte con eso, pero podés pedirme:\n#{PEDIDOS_DISPONIBLES}".freeze
 
+  def self.saludo_con_ayuda(nombre)
+    "¡Hola, #{nombre}!\n\nPodés pedirme:\n#{PEDIDOS_DISPONIBLES}"
+  end
+
   def self.lista_de_contenidos(contenidos)
     contenidos.map { |contenido| "- #{contenido['titulo']} (#{contenido['generos'].join(', ')})" }.join("\n")
   end

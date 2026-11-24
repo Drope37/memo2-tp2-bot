@@ -49,7 +49,7 @@ class Routes
   end
 
   on_message '/start' do |bot, message|
-    saludar(bot, message, "Hola, #{message.from.first_name}")
+    saludar(bot, message, Mensajes.saludo_con_ayuda(message.from.first_name))
   end
 
   on_message '/version' do |bot, message|
