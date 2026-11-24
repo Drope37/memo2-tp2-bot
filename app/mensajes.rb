@@ -7,6 +7,19 @@ module Mensajes
   MENSAJE_LISTA_PARA_VER_VACIA = 'Tu lista para ver está vacía.'.freeze
   TIPOS_DE_CONTENIDO = { 'pelicula' => 'Película', 'serie' => 'Serie', 'miniserie' => 'Miniserie' }.freeze
 
+  PEDIDOS_DISPONIBLES = <<~TEXTO.chomp.freeze
+    • Las novedades de la semana: "¿qué hay de nuevo?"
+    • Una recomendación de un género: "recomendame una de acción"
+    • Una recomendación sin género: "recomendame algo"
+    • Información de un contenido: "¿de qué se trata Gladiador?"
+    • Ver tu lista para ver: "mostrame mi lista"
+    • Agregar un contenido a tu lista: "agregá Dark a mi lista"
+
+    Y cuando Netflix me avise que terminaste algo, te pregunto qué te pareció.
+  TEXTO
+
+  MENSAJE_PEDIDO_NO_ENTENDIDO = "No puedo ayudarte con eso, pero podés pedirme:\n#{PEDIDOS_DISPONIBLES}".freeze
+
   def self.lista_de_contenidos(contenidos)
     contenidos.map { |contenido| "- #{contenido['titulo']} (#{contenido['generos'].join(', ')})" }.join("\n")
   end

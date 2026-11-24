@@ -401,6 +401,20 @@ describe 'BotClient' do
   end
 
   describe 'lenguaje natural' do
+    let(:mensaje_de_ayuda_esperado) do
+      <<~TEXTO.chomp
+        No puedo ayudarte con eso, pero podés pedirme:
+        • Las novedades de la semana: "¿qué hay de nuevo?"
+        • Una recomendación de un género: "recomendame una de acción"
+        • Una recomendación sin género: "recomendame algo"
+        • Información de un contenido: "¿de qué se trata Gladiador?"
+        • Ver tu lista para ver: "mostrame mi lista"
+        • Agregar un contenido a tu lista: "agregá Dark a mi lista"
+
+        Y cuando Netflix me avise que terminaste algo, te pregunto qué te pareció.
+      TEXTO
+    end
+
     before :each do
       stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
                                           'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
@@ -436,14 +450,14 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'LN2: avisa que no puede responder si le piden algo que no está habilitado' do
+    it 'AY1 (LN2): avisa que no puede ayudar y muestra qué se le puede pedir' do
       token = 'fake_token'
       when_groq_answers('otra')
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
         .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
 
       when_i_send_text(token, '¿va a llover hoy?')
-      envio = then_i_get_text(token, 'Perdón, no puedo responder sobre eso.')
+      envio = then_i_get_text(token, mensaje_de_ayuda_esperado)
 
       BotClient.new(token).run_once
 

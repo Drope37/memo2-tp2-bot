@@ -64,7 +64,7 @@ class Routes
     when :informacion then mostrar_informacion(bot, message, pedido.titulo)
     when :ver_lista then mostrar_lista(bot, message)
     when :agregar_a_lista then agregar_por_titulo(bot, message, pedido.titulo)
-    else saludar(bot, message, 'Perdón, no puedo responder sobre eso.')
+    else saludar(bot, message, Mensajes::MENSAJE_PEDIDO_NO_ENTENDIDO)
     end
   rescue ErrorDeClasificador
     bot.api.send_message(chat_id: message.chat.id, text: Mensajes::MENSAJE_ERROR_TECNICO)
