@@ -87,7 +87,9 @@ class ConectorApi
   end
 
   def agregar_a_lista_por_titulo(telegram_id, titulo)
-    response = Faraday.post("#{@api_url}/lista-para-ver", { telegram_id:, titulo: }.to_json, cabeceras)
+    url = "#{@api_url}/lista-para-ver"
+    response = Faraday.post(url, { telegram_id:, titulo: }.to_json, cabeceras)
+    @logger.info("POST #{url}: HTTP #{response.status}")
     JSON.parse(response.body)
   end
 

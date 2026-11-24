@@ -345,4 +345,13 @@ describe ConectorApi do
     expect(conector_api.agregar_a_lista_por_titulo(141_733_544, 'Dark'))
       .to eq('agregados' => [{ 'imdb_id' => 'tt5753856', 'tipo' => 'serie', 'titulo' => 'Dark', 'anio' => 2017 }], 'ya_en_la_lista' => [])
   end
+
+  it 'loguea el pedido de agregar a la lista para ver con el código de respuesta' do
+    logger = instance_double(SemanticLogger::Logger)
+    stub_request(:post, "#{api_url}/lista-para-ver").to_return(status: 201, body: { agregados: [], ya_en_la_lista: [] }.to_json)
+
+    expect(logger).to receive(:info).with("POST #{api_url}/lista-para-ver: HTTP 201")
+
+    described_class.new(api_url, logger:).agregar_a_lista_por_titulo(141_733_544, 'Dark')
+  end
 end
