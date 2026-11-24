@@ -361,4 +361,10 @@ describe ConectorApi do
 
     expect(conector_api.agregar_a_lista_por_titulo(141_733_544, 'Psicosis')).to eq OpcionesDeContenido.new(opciones: JSON.parse(opciones.to_json))
   end
+
+  it 'lanza ContenidoInexistenteError si el título que se pide agregar a la lista no está en el catálogo' do
+    stub_request(:post, "#{api_url}/lista-para-ver").to_return(status: 404, body: { error: 'El contenido no existe' }.to_json)
+
+    expect { conector_api.agregar_a_lista_por_titulo(141_733_544, 'Gladiator') }.to raise_error(ContenidoInexistenteError)
+  end
 end
