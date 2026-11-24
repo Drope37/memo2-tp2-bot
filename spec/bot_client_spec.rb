@@ -1065,5 +1065,19 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'LV3: agrega a la lista para ver el contenido que nombra el usuario', skip: 'el bot todavía no agrega a la lista por título' do
+      token = 'fake_token'
+      when_groq_answers('agregar_a_lista|Dark')
+      respuesta = { agregados: [{ imdb_id: 'tt5753856', tipo: 'serie', titulo: 'Dark', anio: 2017 }], ya_en_la_lista: [] }
+      stub_request(:post, 'https://api.test/lista-para-ver').with(body: { telegram_id: 141_733_544, titulo: 'Dark' }.to_json).to_return(status: 201, body: respuesta.to_json)
+
+      when_i_send_text(token, 'agregá Dark a mi lista')
+      envio = then_i_get_text(token, 'Agregué Dark a tu lista para ver.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end

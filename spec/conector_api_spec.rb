@@ -336,4 +336,13 @@ describe ConectorApi do
 
     expect { conector_api.lista_para_ver(141_733_544) }.to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al pedir la lista para ver')
   end
+
+  it 'pide a la API agregar a la lista para ver el contenido con el título pedido' do
+    respuesta = { agregados: [{ imdb_id: 'tt5753856', tipo: 'serie', titulo: 'Dark', anio: 2017 }], ya_en_la_lista: [] }
+    stub_request(:post, "#{api_url}/lista-para-ver").with(body: { telegram_id: 141_733_544, titulo: 'Dark' }.to_json)
+                                                    .to_return(status: 201, body: respuesta.to_json)
+
+    expect(conector_api.agregar_a_lista_por_titulo(141_733_544, 'Dark'))
+      .to eq('agregados' => [{ 'imdb_id' => 'tt5753856', 'tipo' => 'serie', 'titulo' => 'Dark', 'anio' => 2017 }], 'ya_en_la_lista' => [])
+  end
 end
