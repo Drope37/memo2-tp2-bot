@@ -324,4 +324,10 @@ describe ConectorApi do
 
     described_class.new(api_url, logger:).lista_para_ver(141_733_544)
   end
+
+  it 'lanza UsuarioNoRegistradoError si la API responde que la cuenta no está registrada al pedir la lista para ver' do
+    stub_request(:get, "#{api_url}/lista-para-ver").with(query: { telegram_id: '141733544' }).to_return(status: 403)
+
+    expect { conector_api.lista_para_ver(141_733_544) }.to raise_error(UsuarioNoRegistradoError)
+  end
 end
