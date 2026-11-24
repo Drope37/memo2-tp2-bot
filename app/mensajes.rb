@@ -71,7 +71,7 @@ module Mensajes
     "Tu lista para ver:\n#{lineas.join("\n")}"
   end
 
-  def self.contenidos_agregados(resultado) = "Agregué #{resultado['agregados'].first['titulo']} a tu lista para ver."
+  def self.contenidos_agregados(resultado) = "Agregué #{resultado['agregados'].map { |contenido| contenido['titulo'] }.join(' y ')} a tu lista para ver."
 
   def self.no_esta_en_el_catalogo(titulo) = "No tenemos \"#{titulo}\" en el catálogo."
 
