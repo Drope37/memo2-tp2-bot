@@ -1148,5 +1148,18 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'le pide el mail a una cuenta no registrada que pide agregar un título a la lista para ver' do
+      token = 'fake_token'
+      when_groq_answers('agregar_a_lista|Dark')
+      stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 403, body: { error: 'La cuenta de Telegram no está registrada' }.to_json)
+
+      when_i_send_text(token, 'agregá Dark a mi lista')
+      envio = then_i_get_text(token, 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end

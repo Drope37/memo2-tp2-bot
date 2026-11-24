@@ -19,5 +19,7 @@ module RespuestasDeLista
     responder(bot, message, "#{titulo} ya está en tu lista para ver.")
   rescue ContenidoInexistenteError
     responder(bot, message, Mensajes.no_esta_en_el_catalogo(titulo))
+  rescue UsuarioNoRegistradoError
+    responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
   end
 end
