@@ -385,4 +385,13 @@ describe ConectorApi do
 
     expect { conector_api.agregar_a_lista_por_titulo(141_733_544, 'Dark') }.to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al agregar a la lista para ver')
   end
+
+  it 'recibe de la API los capítulos nuevos de una temporada como novedad' do
+    stub_request(:get, "#{api_url}/novedades/semanales")
+      .with(query: { telegram_id: '141733544' })
+      .to_return(status: 200, body: [{ titulo: 'Dark', generos: ['Ciencia ficción'], capitulos_nuevos: true, temporada: 2 }].to_json)
+
+    expect(conector_api.novedades_semanales(141_733_544))
+      .to eq [{ 'titulo' => 'Dark', 'generos' => ['Ciencia ficción'], 'capitulos_nuevos' => true, 'temporada' => 2 }]
+  end
 end
