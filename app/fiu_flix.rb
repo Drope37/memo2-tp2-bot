@@ -48,6 +48,10 @@ class FiuFlix
     @conector_api.lista_para_ver(telegram_id)
   end
 
+  def agregar_a_lista_por_titulo(telegram_id, titulo)
+    @conector_api.agregar_a_lista_por_titulo(telegram_id, titulo)
+  end
+
   def informacion_de_contenido(telegram_id, titulo)
     informacion = @conector_api.informacion_de_contenido(telegram_id, titulo)
     return informacion if @traductor.nil? || informacion.is_a?(OpcionesDeContenido)

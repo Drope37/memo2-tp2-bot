@@ -189,4 +189,12 @@ describe FiuFlix do
 
     expect(described_class.new(conector_api).lista_para_ver(141_733_544)).to eq lista
   end
+
+  it 'pide a la API agregar a la lista para ver el contenido con el título pedido' do
+    conector_api = instance_double(ConectorApi)
+    respuesta = { 'agregados' => [{ 'imdb_id' => 'tt5753856', 'tipo' => 'serie', 'titulo' => 'Dark', 'anio' => 2017 }], 'ya_en_la_lista' => [] }
+    allow(conector_api).to receive(:agregar_a_lista_por_titulo).with(141_733_544, 'Dark').and_return(respuesta)
+
+    expect(described_class.new(conector_api).agregar_a_lista_por_titulo(141_733_544, 'Dark')).to eq respuesta
+  end
 end
