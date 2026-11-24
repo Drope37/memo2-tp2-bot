@@ -118,4 +118,14 @@ describe ClasificadorGroq do
 
     expect(clasificador.pedido('agregá Dark a mi lista')).to eq Pedido.new(intencion: :agregar_a_lista, titulo: 'Dark')
   end
+
+  it 'le pide a Groq la etiqueta de agregar a la lista con el título que nombra el usuario' do
+    instruccion = a_string_including('agregar_a_lista|<título> (el usuario pide agregar una película, serie o miniserie a su lista para ver')
+    pedido = stub_request(:post, groq_url)
+             .with(body: hash_including(messages: array_including(hash_including('role' => 'system', 'content' => instruccion))))
+             .to_return(status: 200, body: { choices: [{ message: { content: 'agregar_a_lista|Dark' } }] }.to_json)
+    clasificador.pedido('agregá Dark a mi lista')
+
+    expect(pedido).to have_been_requested
+  end
 end
