@@ -47,6 +47,8 @@ module Mensajes
     "Tu lista para ver:\n#{lineas.join("\n")}"
   end
 
+  def self.contenidos_agregados(resultado) = "Agregué #{resultado['agregados'].first['titulo']} a tu lista para ver."
+
   def self.contenido_resumido(contenido) = "#{TIPOS_DE_CONTENIDO.fetch(contenido['tipo'])}: #{contenido['titulo']} (#{contenido['anio']})"
 
   def self.titulo_de_la_pregunta(texto) = texto[/\A¿Qué te pareció (.+)\?\z/, 1]

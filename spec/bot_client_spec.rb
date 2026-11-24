@@ -1066,7 +1066,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'LV3: agrega a la lista para ver el contenido que nombra el usuario', skip: 'el bot todavía no agrega a la lista por título' do
+    it 'LV3: agrega a la lista para ver el contenido que nombra el usuario' do
       token = 'fake_token'
       when_groq_answers('agregar_a_lista|Dark')
       respuesta = { agregados: [{ imdb_id: 'tt5753856', tipo: 'serie', titulo: 'Dark', anio: 2017 }], ya_en_la_lista: [] }

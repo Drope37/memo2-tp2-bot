@@ -9,4 +9,9 @@ module RespuestasDeLista
   rescue ErrorDeApi
     responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
+
+  def agregar_por_titulo(bot, message, titulo)
+    resultado = fiu_flix.agregar_a_lista_por_titulo(message.chat.id, titulo)
+    responder(bot, message, Mensajes.contenidos_agregados(resultado))
+  end
 end
