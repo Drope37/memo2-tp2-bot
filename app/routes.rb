@@ -87,7 +87,7 @@ class Routes
   end
 
   on_message_pattern(/\Ahola\b/i) do |bot, message, _args|
-    saludar(bot, message, "Hola, #{message.from.first_name}")
+    saludar(bot, message, Mensajes.saludo_con_ayuda(message.from.first_name))
   end
 
   on_callback_data_pattern(/\Acalificar:(?<imdb_id>[^:]+):(?<puntaje>[1-5])\z/) do |bot, callback, args|

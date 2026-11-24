@@ -220,13 +220,13 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'saluda por su nombre a una cuenta registrada que dice Hola' do
+    it 'AY3: saluda por su nombre y muestra la ayuda cuando recibe un saludo' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
         .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
 
       when_i_send_text(token, 'Hola')
-      envio = then_i_get_text(token, 'Hola, Emilio')
+      envio = then_i_get_text(token, "¡Hola, Emilio!\n\nPodés pedirme:\n#{pedidos_esperados}")
 
       BotClient.new(token).run_once
 
