@@ -1217,5 +1217,20 @@ describe 'BotClient' do
 
       expect([envio, respuesta_al_boton]).to all(have_been_requested)
     end
+
+    it 'LV12: avisa cuáles ya estaban en la lista para ver al agregar todos los recomendados' do
+      token = 'fake_token'
+      respuesta = { agregados: [{ imdb_id: 'tt0095016', tipo: 'pelicula', titulo: 'Duro de Matar', anio: 1988 }],
+                    ya_en_la_lista: [{ imdb_id: 'tt0133093', tipo: 'pelicula', titulo: 'Matrix', anio: 1999 }] }
+      stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 201, body: respuesta.to_json)
+
+      when_i_tap_button(token, 'lista:tt0133093,tt0095016', texto_pregunta: "Te recomiendo:\n1. Matrix (Acción)\n2. Duro de Matar (Acción)")
+      envio = then_i_get_text(token, 'Agregué Duro de Matar a tu lista para ver. Matrix ya estaba.')
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([envio, respuesta_al_boton]).to all(have_been_requested)
+    end
   end
 end

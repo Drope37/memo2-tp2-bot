@@ -72,7 +72,12 @@ module Mensajes
     "Tu lista para ver:\n#{lineas.join("\n")}"
   end
 
-  def self.contenidos_agregados(resultado) = "Agregué #{resultado['agregados'].map { |contenido| contenido['titulo'] }.join(' y ')} a tu lista para ver."
+  def self.contenidos_agregados(resultado)
+    confirmacion = "Agregué #{resultado['agregados'].map { |contenido| contenido['titulo'] }.join(' y ')} a tu lista para ver."
+    return confirmacion if resultado['ya_en_la_lista'].empty?
+
+    "#{confirmacion} #{resultado['ya_en_la_lista'].map { |contenido| contenido['titulo'] }.join(' y ')} ya estaba."
+  end
 
   def self.no_esta_en_el_catalogo(titulo) = "No tenemos \"#{titulo}\" en el catálogo."
 
