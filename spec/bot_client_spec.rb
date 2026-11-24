@@ -1013,7 +1013,7 @@ describe 'BotClient' do
                                           'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
     end
 
-    it 'LV8: muestra los contenidos de la lista para ver', skip: 'el bot todavía no reconoce el pedido de ver la lista' do
+    it 'LV8: muestra los contenidos de la lista para ver' do
       token = 'fake_token'
       when_groq_answers('ver_lista')
       lista = [{ imdb_id: 'tt0133093', tipo: 'pelicula', titulo: 'Matrix', anio: 1999 }, { imdb_id: 'tt5753856', tipo: 'serie', titulo: 'Dark', anio: 2017 }]

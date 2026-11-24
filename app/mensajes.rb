@@ -40,6 +40,13 @@ module Mensajes
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
   end
 
+  def self.lista_para_ver(contenidos)
+    lineas = contenidos.each_with_index.map do |contenido, posicion|
+      "#{posicion + 1}. #{TIPOS_DE_CONTENIDO.fetch(contenido['tipo'])}: #{contenido['titulo']} (#{contenido['anio']})"
+    end
+    "Tu lista para ver:\n#{lineas.join("\n")}"
+  end
+
   def self.titulo_de_la_pregunta(texto) = texto[/\A¿Qué te pareció (.+)\?\z/, 1]
 
   def self.informacion(informacion)

@@ -5,10 +5,12 @@ require_relative 'clasificador_groq'
 require_relative 'fiu_flix'
 require_relative 'mensajes'
 require_relative 'respuestas_de_informacion'
+require_relative 'respuestas_de_lista'
 
 class Routes
   include Routing
   extend RespuestasDeInformacion
+  extend RespuestasDeLista
 
   def self.fiu_flix = FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')))
 
@@ -60,6 +62,7 @@ class Routes
     when :novedades_semanales then mostrar_novedades(bot, message)
     when :recomendacion then mostrar_recomendacion(bot, message, pedido.genero)
     when :informacion then mostrar_informacion(bot, message, pedido.titulo)
+    when :ver_lista then mostrar_lista(bot, message)
     else saludar(bot, message, 'Perdón, no puedo responder sobre eso.')
     end
   rescue ErrorDeClasificador
