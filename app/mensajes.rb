@@ -14,7 +14,14 @@ module Mensajes
   def self.novedades(novedades)
     return 'No hay novedades esta semana.' if novedades.empty?
 
-    "Novedades de la semana:\n#{lista_de_contenidos(novedades)}"
+    para_mostrar = novedades.map { |novedad| novedad.merge('titulo' => titulo_de_novedad(novedad)) }
+    "Novedades de la semana:\n#{lista_de_contenidos(para_mostrar)}"
+  end
+
+  def self.titulo_de_novedad(novedad)
+    return novedad['titulo'] unless novedad['capitulos_nuevos']
+
+    "#{novedad['titulo']} - Temporada #{novedad['temporada']} capítulos nuevos"
   end
 
   def self.recomendacion(recomendados, genero)

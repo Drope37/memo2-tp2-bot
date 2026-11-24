@@ -384,7 +384,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'NS11: muestra los capítulos nuevos de una temporada de una serie', skip: 'el bot todavía no muestra los capítulos nuevos' do
+    it 'NS11: muestra los capítulos nuevos de una temporada de una serie' do
       token = 'fake_token'
       novedades = [{ titulo: 'Dark', generos: ['Ciencia ficción'], capitulos_nuevos: true, temporada: 2 }]
       stub_request(:get, 'https://api.test/novedades/semanales')
