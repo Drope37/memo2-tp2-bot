@@ -1107,5 +1107,18 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'LV6: avisa que el título que se pide agregar a la lista no está en el catálogo' do
+      token = 'fake_token'
+      when_groq_answers('agregar_a_lista|Gladiator')
+      stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 404, body: { error: 'El contenido no existe' }.to_json)
+
+      when_i_send_text(token, 'agregá Gladiator a mi lista')
+      envio = then_i_get_text(token, 'No tenemos "Gladiator" en el catálogo.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
