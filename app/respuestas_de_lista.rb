@@ -21,5 +21,7 @@ module RespuestasDeLista
     responder(bot, message, Mensajes.no_esta_en_el_catalogo(titulo))
   rescue UsuarioNoRegistradoError
     responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
+  rescue ErrorDeApi
+    responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
 end
