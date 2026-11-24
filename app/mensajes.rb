@@ -73,10 +73,10 @@ module Mensajes
   end
 
   def self.contenidos_agregados(resultado)
-    confirmacion = "Agregué #{resultado['agregados'].map { |contenido| contenido['titulo'] }.join(' y ')} a tu lista para ver."
+    confirmacion = "Agregué #{titulos(resultado['agregados'])} a tu lista para ver."
     return confirmacion if resultado['ya_en_la_lista'].empty?
 
-    "#{confirmacion} #{resultado['ya_en_la_lista'].map { |contenido| contenido['titulo'] }.join(' y ')} ya estaba."
+    "#{confirmacion} #{titulos(resultado['ya_en_la_lista'])} ya estaba."
   end
 
   def self.no_esta_en_el_catalogo(titulo) = "No tenemos \"#{titulo}\" en el catálogo."
@@ -92,4 +92,7 @@ module Mensajes
       "Puntaje en IMDb: #{informacion['puntaje_imdb']}\n\n" \
       "#{informacion['sinopsis']}"
   end
+
+  def self.titulos(contenidos) = contenidos.map { |contenido| contenido['titulo'] }.join(' y ')
+  private_class_method :titulos
 end
