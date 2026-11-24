@@ -13,5 +13,7 @@ module RespuestasDeLista
   def agregar_por_titulo(bot, message, titulo)
     resultado = fiu_flix.agregar_a_lista_por_titulo(message.chat.id, titulo)
     responder(bot, message, Mensajes.contenidos_agregados(resultado))
+  rescue ContenidoYaEnListaError
+    responder(bot, message, "#{titulo} ya está en tu lista para ver.")
   end
 end

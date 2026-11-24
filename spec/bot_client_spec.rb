@@ -1094,5 +1094,18 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'LV7: avisa que el contenido ya está en la lista para ver' do
+      token = 'fake_token'
+      when_groq_answers('agregar_a_lista|Dark')
+      stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 409, body: { error: 'El contenido ya está en la lista para ver' }.to_json)
+
+      when_i_send_text(token, 'agregá Dark a mi lista')
+      envio = then_i_get_text(token, 'Dark ya está en tu lista para ver.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
