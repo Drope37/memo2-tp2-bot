@@ -74,6 +74,7 @@ class ConectorApi
     response = pedir(:post, '/lista-para-ver', { telegram_id:, titulo: })
     raise ContenidoInexistenteError if response.status == 404
     raise ContenidoYaEnListaError if response.status == 409
+    raise UsuarioNoRegistradoError if response.status == 403
     return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if response.status == 300
 
     JSON.parse(response.body)

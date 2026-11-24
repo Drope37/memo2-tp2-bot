@@ -373,4 +373,10 @@ describe ConectorApi do
 
     expect { conector_api.agregar_a_lista_por_titulo(141_733_544, 'Dark') }.to raise_error(ContenidoYaEnListaError)
   end
+
+  it 'lanza UsuarioNoRegistradoError si la cuenta que pide agregar a la lista no está registrada' do
+    stub_request(:post, "#{api_url}/lista-para-ver").to_return(status: 403, body: { error: 'La cuenta de Telegram no está registrada' }.to_json)
+
+    expect { conector_api.agregar_a_lista_por_titulo(141_733_544, 'Dark') }.to raise_error(UsuarioNoRegistradoError)
+  end
 end
