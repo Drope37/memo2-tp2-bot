@@ -475,7 +475,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'da la bienvenida a una cuenta no registrada que pide algo que no está habilitado' do
+    it 'AY4: le pide el mail a una cuenta no registrada ante un pedido desconocido' do
       token = 'fake_token'
       when_groq_answers('otra')
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
