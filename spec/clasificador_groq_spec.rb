@@ -94,4 +94,11 @@ describe ClasificadorGroq do
 
     expect(pedido).to have_been_requested
   end
+
+  it 'reconoce un pedido de ver la lista para ver' do
+    stub_request(:post, groq_url)
+      .to_return(status: 200, body: { choices: [{ message: { content: 'ver_lista' } }] }.to_json)
+
+    expect(clasificador.pedido('mostrame mi lista')).to eq Pedido.new(:ver_lista)
+  end
 end

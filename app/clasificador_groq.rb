@@ -39,6 +39,7 @@ class ClasificadorGroq
     intencion, argumento = etiqueta.to_s.split('|', 2)
     return Pedido.new(:novedades_semanales) if intencion == 'novedades_semanales'
     return Pedido.new(:recomendacion, argumento&.strip) if intencion == 'recomendacion'
+    return Pedido.new(:ver_lista) if intencion == 'ver_lista'
     return Pedido.new(intencion: :informacion, titulo: argumento.strip) if intencion == 'informacion' && argumento
 
     Pedido.new(:otra)
