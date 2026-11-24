@@ -1,3 +1,6 @@
+require_relative '../web_mock'
+require_relative '../../app/bot_client'
+
 module BotClientHelpers
   def when_i_send_text(token, message_text)
     body = { "ok": true, "result": [{ "update_id": 693_981_718,
@@ -120,5 +123,21 @@ module BotClientHelpers
     stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
       .with(body: { 'chat_id' => '141733544', 'text' => message_text, 'reply_markup' => { inline_keyboard: teclado }.to_json })
       .to_return(status: 200, body: body.to_json, headers: {})
+  end
+end
+
+RSpec.shared_context 'with simulated bot services' do
+  include BotClientHelpers
+
+  let(:token) { 'fake_token' }
+
+  before :each do
+    configuration = {
+      'API_URL' => 'https://api.test',
+      'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
+      'GROQ_API_KEY' => 'fake_groq_key',
+      'GROQ_MODEL' => 'modelo-de-prueba'
+    }
+    stub_const('ENV', ENV.to_h.merge(configuration))
   end
 end

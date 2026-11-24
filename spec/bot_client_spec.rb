@@ -1,14 +1,9 @@
 require 'spec_helper'
-require 'web_mock'
-# Uncomment to use VCR
-# require 'vcr_helper'
-
-require "#{File.dirname(__FILE__)}/../app/bot_client"
-
 require_relative 'helpers/bot_client_helpers'
 
 describe 'BotClient' do
-  include BotClientHelpers
+  include_context 'with simulated bot services'
+
   let(:pedidos_esperados) do
     <<~TEXTO.chomp
       • Las novedades de la semana: "¿qué hay de nuevo?"
@@ -23,8 +18,6 @@ describe 'BotClient' do
   end
 
   it 'should get a /version message and respond with current version' do
-    token = 'fake_token'
-
     when_i_send_text(token, '/version')
     then_i_get_text(token, Version.current)
 
@@ -35,7 +28,6 @@ describe 'BotClient' do
 
   describe 'errores' do
     it 'sigue funcionando si falla el procesamiento de un mensaje' do
-      token = 'fake_token'
       when_i_send_text(token, 'hola')
       allow_any_instance_of(Routes).to receive(:handle).and_raise(StandardError, 'error inesperado')
 
@@ -44,13 +36,7 @@ describe 'BotClient' do
   end
 
   describe 'registro' do
-    before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
-                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
-    end
-
     it 'pide el mail a una cuenta nueva que inicia la conversación' do
-      token = 'fake_token'
       user_url = 'https://api.test/usuarios?telegram_id=141733544'
 
       stub_request(:get, user_url).to_return(status: 200, body: '[]')
@@ -64,7 +50,6 @@ describe 'BotClient' do
     end
 
     it 'pide el mail a una cuenta nueva que manda /start' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_text(token, '/start')
@@ -76,7 +61,6 @@ describe 'BotClient' do
     end
 
     it 'AY2: saluda por su nombre y muestra la ayuda cuando recibe /start' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
         .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
 
@@ -89,7 +73,6 @@ describe 'BotClient' do
     end
 
     it 'pide el mail a una cuenta nueva que saluda con otras palabras' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_text(token, 'Hola, quiero usar FiuFlix')
@@ -101,7 +84,6 @@ describe 'BotClient' do
     end
 
     it 'AY3: saluda por su nombre y muestra la ayuda cuando recibe un saludo' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
         .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
 
@@ -114,7 +96,6 @@ describe 'BotClient' do
     end
 
     it 'pide el mail a una cuenta nueva que manda cualquier otra cosa' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_groq_answers('otra')
@@ -127,7 +108,6 @@ describe 'BotClient' do
     end
 
     it 'pide el mail a una cuenta nueva que manda algo que no es texto' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_sticker(token)
@@ -139,7 +119,6 @@ describe 'BotClient' do
     end
 
     it 'RU1: registra la cuenta con el mail que manda el usuario' do
-      token = 'fake_token'
       stub_request(:post, 'https://api.test/usuarios')
         .with(body: { telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
         .to_return(status: 201)
@@ -153,7 +132,6 @@ describe 'BotClient' do
     end
 
     it 'RU2: avisa que la cuenta ya está registrada si manda otro mail' do
-      token = 'fake_token'
       stub_request(:post, 'https://api.test/usuarios')
         .with(body: { telegram_id: 141_733_544, email: 'otro@mail.com' }.to_json)
         .to_return(status: 409)
@@ -167,7 +145,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que hubo un problema técnico si la API falla al consultar la cuenta' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 500)
 
       when_i_send_text(token, 'hola')
@@ -179,7 +156,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que hubo un problema técnico si la API falla al registrar la cuenta' do
-      token = 'fake_token'
       stub_request(:post, 'https://api.test/usuarios').to_return(status: 500)
 
       when_i_send_text(token, 'juan@mail.com')
@@ -191,7 +167,6 @@ describe 'BotClient' do
     end
 
     it 'VR6: avisa que el mail no es válido' do
-      token = 'fake_token'
       stub_request(:post, 'https://api.test/usuarios').to_return(status: 400, body: { error: 'El mail no tiene un formato válido' }.to_json)
 
       when_i_send_text(token, 'juan @mail.com')
@@ -203,7 +178,6 @@ describe 'BotClient' do
     end
 
     it 'VR9: avisa que el mail ya está registrado con otra cuenta de Telegram' do
-      token = 'fake_token'
       stub_request(:post, 'https://api.test/usuarios').to_return(status: 409, body: { error: 'El mail ya está registrado' }.to_json)
 
       when_i_send_text(token, 'juan@mail.com')
@@ -216,12 +190,7 @@ describe 'BotClient' do
   end
 
   describe 'novedades semanales' do
-    before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
-    end
-
     it 'NS1: muestra una novedad con su género' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })
         .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'], capitulos_nuevos: false, temporada: nil }].to_json)
@@ -235,7 +204,6 @@ describe 'BotClient' do
     end
 
     it 'NS7: avisa que no hay novedades' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })
         .to_return(status: 200, body: [].to_json)
@@ -249,7 +217,6 @@ describe 'BotClient' do
     end
 
     it 'NS2 y NS8: muestra varias novedades en el orden en que las manda la API' do
-      token = 'fake_token'
       novedades = [{ titulo: 'Matrix', generos: ['Ciencia ficción'], capitulos_nuevos: false, temporada: nil },
                    { titulo: 'Gladiador', generos: ['Acción'], capitulos_nuevos: false, temporada: nil },
                    { titulo: 'Duro de matar', generos: ['Acción'], capitulos_nuevos: false, temporada: nil }]
@@ -265,7 +232,6 @@ describe 'BotClient' do
     end
 
     it 'NS10: le pide el mail a una cuenta no registrada' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })
         .to_return(status: 403, body: { error: 'El usuario no está registrado' }.to_json)
@@ -279,7 +245,6 @@ describe 'BotClient' do
     end
 
     it 'NS11: muestra los capítulos nuevos de una temporada de una serie' do
-      token = 'fake_token'
       novedades = [{ titulo: 'Dark', generos: ['Ciencia ficción'], capitulos_nuevos: true, temporada: 2 }]
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' }).to_return(status: 200, body: novedades.to_json)
@@ -293,7 +258,6 @@ describe 'BotClient' do
     end
 
     it 'NS12: muestra los capítulos nuevos de una miniserie' do
-      token = 'fake_token'
       novedades = [{ titulo: 'Chernobyl', generos: ['Drama'], capitulos_nuevos: true, temporada: nil }]
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' }).to_return(status: 200, body: novedades.to_json)
@@ -308,13 +272,7 @@ describe 'BotClient' do
   end
 
   describe 'lenguaje natural' do
-    before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
-                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
-    end
-
     it 'LN1: muestra las novedades si se las piden con otras palabras' do
-      token = 'fake_token'
       when_groq_answers('novedades_semanales')
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })
@@ -329,7 +287,6 @@ describe 'BotClient' do
     end
 
     it 'pide el mail a una cuenta no registrada que pide las novedades con otras palabras' do
-      token = 'fake_token'
       when_groq_answers('novedades_semanales')
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })
@@ -344,7 +301,6 @@ describe 'BotClient' do
     end
 
     it 'AY1 (LN2): avisa que no puede ayudar y muestra qué se le puede pedir' do
-      token = 'fake_token'
       when_groq_answers('otra')
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544')
         .to_return(status: 200, body: [{ telegram_id: 141_733_544, email: 'juan@mail.com' }].to_json)
@@ -358,7 +314,6 @@ describe 'BotClient' do
     end
 
     it 'da la bienvenida a una cuenta no registrada que quiere registrarse con otras palabras' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
       when_i_send_text(token, 'Hola, me quiero registrar')
@@ -370,7 +325,6 @@ describe 'BotClient' do
     end
 
     it 'AY4: le pide el mail a una cuenta no registrada ante un pedido desconocido' do
-      token = 'fake_token'
       when_groq_answers('otra')
       stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
 
@@ -383,7 +337,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que hubo un problema técnico si falla el clasificador' do
-      token = 'fake_token'
       stub_request(:post, 'https://api.groq.com/openai/v1/chat/completions').to_return(status: 429)
 
       when_i_send_text(token, '¿qué hay de nuevo esta semana?')
@@ -396,12 +349,7 @@ describe 'BotClient' do
   end
 
   describe 'calificar película' do
-    before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
-    end
-
     it 'pregunta qué le pareció una película pendiente, con botones del 1 al 5, y avisa a la API que ya preguntó' do
-      token = 'fake_token'
       when_api_has_pending_ratings([{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }])
       aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/1').with(body: { preguntada: true }.to_json).to_return(status: 200)
       envio = then_i_get_rating_question(token, '¿Qué te pareció Matrix?', 'tt0133093')
@@ -413,7 +361,6 @@ describe 'BotClient' do
     end
 
     it 'sigue con la siguiente pendiente si Telegram rechaza la pregunta de una' do
-      token = 'fake_token'
       when_api_has_pending_ratings([{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' },
                                     { id: 2, telegram_id: 141_733_544, imdb_id: 'tt0120338', titulo: 'Titanic' }])
       then_telegram_rejects_message(token, '¿Qué te pareció Matrix?')
@@ -428,14 +375,12 @@ describe 'BotClient' do
     end
 
     it 'no se cae si la API no da las calificaciones pendientes' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/calificaciones/pendientes').to_return(status: 500)
 
       expect { BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token)) }.not_to raise_error
     end
 
     it 'registra la calificación que elige el usuario con un botón y se la confirma' do
-      token = 'fake_token'
       when_i_tap_button(token, 'calificar:tt0133093:4')
       calificacion = stub_request(:post, 'https://api.test/calificaciones')
                      .with(body: { telegram_id: 141_733_544, imdb_id: 'tt0133093', puntaje: 4 }.to_json)
@@ -449,7 +394,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que hubo un problema técnico si la API falla al registrar la calificación' do
-      token = 'fake_token'
       when_i_tap_button(token, 'calificar:tt0133093:4')
       stub_request(:post, 'https://api.test/calificaciones').to_return(status: 500)
       envio = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
@@ -461,14 +405,12 @@ describe 'BotClient' do
     end
 
     it 'no se cae si la API no responde al pedir las calificaciones pendientes' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/calificaciones/pendientes').to_raise(Faraday::ConnectionFailed.new('API caída'))
 
       expect { BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token)) }.not_to raise_error
     end
 
     it 'en cada vuelta atiende los mensajes y pregunta por las calificaciones pendientes' do
-      token = 'fake_token'
       when_i_send_text(token, '/version')
       respuesta = then_i_get_text(token, Version.current)
       when_api_has_pending_ratings([{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }])
@@ -482,7 +424,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que ya calificó la película si vuelve a tocar un botón' do
-      token = 'fake_token'
       when_i_tap_button(token, 'calificar:tt0133093:2')
       stub_request(:post, 'https://api.test/calificaciones').to_return(status: 409, body: { error: 'El contenido ya fue calificado' }.to_json)
       envio = then_i_get_text(token, 'Ya calificaste Matrix.')
@@ -495,12 +436,7 @@ describe 'BotClient' do
   end
 
   describe 'calificar miniserie' do
-    before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
-    end
-
     it 'pregunta por una miniserie con botones del 1 al 5 y marca la pendiente como preguntada' do
-      token = 'fake_token'
       when_api_has_pending_ratings([{ id: 7, telegram_id: 141_733_544, imdb_id: 'tt1234567', titulo: 'Chernobyl' }])
       pregunta = then_i_get_rating_question(token, '¿Qué te pareció Chernobyl?', 'tt1234567')
       aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/7')
@@ -514,7 +450,6 @@ describe 'BotClient' do
     end
 
     it 'registra la calificación de la miniserie y se la confirma al usuario' do
-      token = 'fake_token'
       when_i_tap_button(token, 'calificar:tt1234567:5', texto_pregunta: '¿Qué te pareció Chernobyl?')
       calificacion = stub_request(:post, 'https://api.test/calificaciones')
                      .with(body: { telegram_id: 141_733_544, imdb_id: 'tt1234567', puntaje: 5 }.to_json)
@@ -529,12 +464,7 @@ describe 'BotClient' do
   end
 
   describe 'calificar serie' do
-    before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test'))
-    end
-
     it 'pregunta por una serie con botones del 1 al 5 y marca la pendiente como preguntada' do
-      token = 'fake_token'
       when_api_has_pending_ratings([{ id: 8, telegram_id: 141_733_544, imdb_id: 'tt5753856', titulo: 'Dark' }])
       pregunta = then_i_get_rating_question(token, '¿Qué te pareció Dark?', 'tt5753856')
       aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/8')
@@ -548,7 +478,6 @@ describe 'BotClient' do
     end
 
     it 'envía la calificación de una serie y confirma el puntaje elegido' do
-      token = 'fake_token'
       when_i_tap_button(token, 'calificar:tt5753856:4', texto_pregunta: '¿Qué te pareció Dark?')
       calificacion = stub_request(:post, 'https://api.test/calificaciones')
                      .with(body: { telegram_id: 141_733_544, imdb_id: 'tt5753856', puntaje: 4 }.to_json)
@@ -563,13 +492,7 @@ describe 'BotClient' do
   end
 
   describe 'recomendación por género' do
-    before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
-                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
-    end
-
     it 'RG1: recomienda dos contenidos del género que se pide con otras palabras' do
-      token = 'fake_token'
       when_groq_answers('recomendacion|Acción')
       recomendados = [{ imdb_id: 'tt0133093', titulo: 'Matrix', generos: ['Acción'] }, { imdb_id: 'tt0095016', titulo: 'Duro de Matar', generos: ['Acción'] }]
       stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 200, body: recomendados.to_json)
@@ -584,7 +507,6 @@ describe 'BotClient' do
     end
 
     it 'RG4: avisa que ya vió todo lo del género' do
-      token = 'fake_token'
       when_groq_answers('recomendacion|Acción')
       stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 200, body: [].to_json)
 
@@ -597,7 +519,6 @@ describe 'BotClient' do
     end
 
     it 'RG8: avisa que no hay contenido de un género no configurado' do
-      token = 'fake_token'
       when_groq_answers('recomendacion|Comedia')
       stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Comedia' }).to_return(status: 400, body: { error: 'Uno o más géneros no están configurados en el sistema' }.to_json)
 
@@ -610,7 +531,6 @@ describe 'BotClient' do
     end
 
     it 'GR9: le pide el mail a una cuenta no registrada' do
-      token = 'fake_token'
       when_groq_answers('recomendacion|Acción')
       stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 403, body: { error: 'La cuenta de Telegram no está registrada' }.to_json)
 
@@ -623,7 +543,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que hubo un problema técnico si la API falla al pedir la recomendación' do
-      token = 'fake_token'
       when_groq_answers('recomendacion|Acción')
       stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 500)
 
@@ -637,13 +556,7 @@ describe 'BotClient' do
   end
 
   describe 'recomendación cruzada' do
-    before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
-                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
-    end
-
     it 'muestra las recomendaciones cruzadas cuando el usuario no pide un género específico' do
-      token = 'fake_token'
       when_i_send_text(token, 'recomendame algo')
       when_groq_answers('recomendacion')
       recomendados = [{ imdb_id: 'tt0120338', titulo: 'Titanic', generos: ['Romance'] }, { imdb_id: 'tt0172495', titulo: 'Gladiador', generos: ['Acción'] }]
@@ -657,7 +570,6 @@ describe 'BotClient' do
     end
 
     it 'sugiere pedir novedades no hay recomendaciones cruzadas' do
-      token = 'fake_token'
       when_groq_answers('recomendacion')
       stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: [].to_json)
 
@@ -670,7 +582,6 @@ describe 'BotClient' do
     end
 
     it 'le pide el mail a una cuenta no registrada que pide una recomendación cruzada' do
-      token = 'fake_token'
       when_groq_answers('recomendacion')
       stub_request(:get, 'https://api.test/recomendaciones')
         .with(query: { telegram_id: '141733544' }).to_return(status: 403)
@@ -684,7 +595,6 @@ describe 'BotClient' do
     end
 
     it 'avisa si la API falla al pedir una recomendación cruzada' do
-      token = 'fake_token'
       when_groq_answers('recomendacion')
       stub_request(:get, 'https://api.test/recomendaciones')
         .with(query: { telegram_id: '141733544' }).to_return(status: 500)
@@ -700,8 +610,6 @@ describe 'BotClient' do
 
   describe 'información de un contenido' do
     before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
-                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
       when_groq_translates('A hacker discovers that the world he lives in is a simulation.', 'Un hacker descubre que el mundo en el que vive es una simulación.')
     end
 
@@ -719,7 +627,6 @@ describe 'BotClient' do
     end
 
     it 'IC1: muestra la información de una película' do
-      token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
 
@@ -732,7 +639,6 @@ describe 'BotClient' do
     end
 
     it 'IC10: le pide el mail a una cuenta no registrada' do
-      token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' })
                                                                    .to_return(status: 403, body: { error: 'La cuenta de Telegram no está registrada' }.to_json)
@@ -746,7 +652,6 @@ describe 'BotClient' do
     end
 
     it 'IC5: avisa que el contenido pedido no está en el catálogo' do
-      token = 'fake_token'
       when_groq_answers('informacion|Gladiator')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Gladiator', telegram_id: '141733544' })
                                                                    .to_return(status: 404, body: { error: 'El contenido no existe' }.to_json)
@@ -760,7 +665,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que hubo un problema técnico si la API falla al pedir información' do
-      token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 503)
 
@@ -773,7 +677,6 @@ describe 'BotClient' do
     end
 
     it 'IC11: muestra el póster y la información de un contenido con póster' do
-      token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' })
                                                                    .to_return(status: 200, body: informacion_de_matrix.merge(poster: 'https://posters.test/matrix.jpg').to_json)
@@ -788,7 +691,6 @@ describe 'BotClient' do
     end
 
     it 'IC12: muestra solo la información de un contenido sin póster' do
-      token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' })
                                                                    .to_return(status: 200, body: informacion_de_matrix.merge(poster: nil).to_json)
@@ -803,7 +705,6 @@ describe 'BotClient' do
     end
 
     it 'muestra la información aunque Telegram rechace el póster' do
-      token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' })
                                                                    .to_return(status: 200, body: informacion_de_matrix.merge(poster: 'https://posters.test/roto.jpg').to_json)
@@ -818,7 +719,6 @@ describe 'BotClient' do
     end
 
     it 'IC13: muestra la sinopsis traducida al español' do
-      token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       when_groq_translates('A hacker discovers that the world he lives in is a simulation.', 'Un hacker descubre que el mundo en el que vive es una simulación.')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
@@ -832,7 +732,6 @@ describe 'BotClient' do
     end
 
     it 'IC14: muestra la sinopsis en inglés, como la tiene OMDb, si la traducción falla' do
-      token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       when_groq_fails_to_translate('A hacker discovers that the world he lives in is a simulation.')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
@@ -846,7 +745,6 @@ describe 'BotClient' do
     end
 
     it 'IC6: avisa que no encontró información si OMDb no la tiene' do
-      token = 'fake_token'
       when_groq_answers('informacion|Matrix')
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' })
                                                                    .to_return(status: 404, body: { error: 'No hay información del contenido' }.to_json)
@@ -860,7 +758,6 @@ describe 'BotClient' do
     end
 
     it 'IC8: ofrece elegir entre los contenidos que tienen el mismo título' do
-      token = 'fake_token'
       when_groq_answers('informacion|Psicosis')
       opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt0155975', tipo: 'pelicula', titulo: 'Psicosis', anio: 1998 }]
       stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Psicosis', telegram_id: '141733544' }).to_return(status: 300, body: opciones.to_json)
@@ -875,7 +772,6 @@ describe 'BotClient' do
     end
 
     it 'IC9: muestra la información del contenido elegido con un botón' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/contenidos/tt0133093/informacion').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
 
       when_i_tap_button(token, 'info:tt0133093', texto_pregunta: 'Encontré más de un contenido con ese título. ¿Cuál querés?')
@@ -888,7 +784,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que hubo un problema técnico si la API falla al pedir el contenido elegido' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/contenidos/tt0133093/informacion').with(query: { telegram_id: '141733544' }).to_return(status: 503)
 
       when_i_tap_button(token, 'info:tt0133093', texto_pregunta: 'Encontré más de un contenido con ese título. ¿Cuál querés?')
@@ -901,7 +796,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que no encontró información del contenido elegido si OMDb no la tiene' do
-      token = 'fake_token'
       stub_request(:get, 'https://api.test/contenidos/tt0133093/informacion').with(query: { telegram_id: '141733544' })
                                                                              .to_return(status: 404, body: { error: 'No hay información del contenido' }.to_json)
 
@@ -915,7 +809,6 @@ describe 'BotClient' do
     end
 
     it 'muestra el tipo de cada opción cuando el título se repite entre contenidos de distinto tipo' do
-      token = 'fake_token'
       when_groq_answers('informacion|Psicosis')
       opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt5000001', tipo: 'serie', titulo: 'Psicosis', anio: 2017 },
                   { imdb_id: 'tt5000002', tipo: 'miniserie', titulo: 'Psicosis', anio: 2019 }]
@@ -932,13 +825,7 @@ describe 'BotClient' do
   end
 
   describe 'lista para ver' do
-    before :each do
-      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
-                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
-    end
-
     it 'LV8: muestra los contenidos de la lista para ver' do
-      token = 'fake_token'
       when_groq_answers('ver_lista')
       lista = [{ imdb_id: 'tt0133093', tipo: 'pelicula', titulo: 'Matrix', anio: 1999 }, { imdb_id: 'tt5753856', tipo: 'serie', titulo: 'Dark', anio: 2017 }]
       stub_request(:get, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: lista.to_json)
@@ -952,7 +839,6 @@ describe 'BotClient' do
     end
 
     it 'LV9: avisa que la lista para ver está vacía' do
-      token = 'fake_token'
       when_groq_answers('ver_lista')
       stub_request(:get, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: '[]')
 
@@ -965,7 +851,6 @@ describe 'BotClient' do
     end
 
     it 'LV11: le pide el mail a una cuenta no registrada que pide su lista para ver' do
-      token = 'fake_token'
       when_groq_answers('ver_lista')
       stub_request(:get, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544' }).to_return(status: 403)
 
@@ -978,7 +863,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que hubo un problema técnico si la API falla al pedir la lista para ver' do
-      token = 'fake_token'
       when_groq_answers('ver_lista')
       stub_request(:get, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544' }).to_return(status: 500)
 
@@ -991,7 +875,6 @@ describe 'BotClient' do
     end
 
     it 'LV3: agrega a la lista para ver el contenido que nombra el usuario' do
-      token = 'fake_token'
       when_groq_answers('agregar_a_lista|Dark')
       respuesta = { agregados: [{ imdb_id: 'tt5753856', tipo: 'serie', titulo: 'Dark', anio: 2017 }], ya_en_la_lista: [] }
       stub_request(:post, 'https://api.test/lista-para-ver').with(body: { telegram_id: 141_733_544, titulo: 'Dark' }.to_json).to_return(status: 201, body: respuesta.to_json)
@@ -1005,7 +888,6 @@ describe 'BotClient' do
     end
 
     it 'LV7: avisa que el contenido ya está en la lista para ver' do
-      token = 'fake_token'
       when_groq_answers('agregar_a_lista|Dark')
       stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 409, body: { error: 'El contenido ya está en la lista para ver' }.to_json)
 
@@ -1018,7 +900,6 @@ describe 'BotClient' do
     end
 
     it 'LV6: avisa que el título que se pide agregar a la lista no está en el catálogo' do
-      token = 'fake_token'
       when_groq_answers('agregar_a_lista|Gladiator')
       stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 404, body: { error: 'El contenido no existe' }.to_json)
 
@@ -1031,7 +912,6 @@ describe 'BotClient' do
     end
 
     it 'LV4: ofrece elegir entre los contenidos que tienen el título que se pide agregar a la lista' do
-      token = 'fake_token'
       when_groq_answers('agregar_a_lista|Psicosis')
       opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt0155975', tipo: 'pelicula', titulo: 'Psicosis', anio: 1998 }]
       stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 300, body: opciones.to_json)
@@ -1046,7 +926,6 @@ describe 'BotClient' do
     end
 
     it 'le pide el mail a una cuenta no registrada que pide agregar un título a la lista para ver' do
-      token = 'fake_token'
       when_groq_answers('agregar_a_lista|Dark')
       stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 403, body: { error: 'La cuenta de Telegram no está registrada' }.to_json)
 
@@ -1059,7 +938,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que hubo un problema técnico si la API falla al pedir agregar un título a la lista para ver' do
-      token = 'fake_token'
       when_groq_answers('agregar_a_lista|Dark')
       stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 500)
 
@@ -1072,7 +950,6 @@ describe 'BotClient' do
     end
 
     it 'LV5: agrega a la lista para ver el contenido elegido con un botón' do
-      token = 'fake_token'
       respuesta = { agregados: [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }], ya_en_la_lista: [] }
       stub_request(:post, 'https://api.test/lista-para-ver').with(body: { telegram_id: 141_733_544, imdb_ids: ['tt0054215'] }.to_json).to_return(status: 201, body: respuesta.to_json)
 
@@ -1086,7 +963,6 @@ describe 'BotClient' do
     end
 
     it 'LV2: agrega a la lista para ver todos los contenidos recomendados con un botón' do
-      token = 'fake_token'
       agregados = [{ imdb_id: 'tt0133093', tipo: 'pelicula', titulo: 'Matrix', anio: 1999 }, { imdb_id: 'tt0095016', tipo: 'pelicula', titulo: 'Duro de Matar', anio: 1988 }]
       pedido = { telegram_id: 141_733_544, imdb_ids: %w[tt0133093 tt0095016] }
       stub_request(:post, 'https://api.test/lista-para-ver').with(body: pedido.to_json).to_return(status: 201, body: { agregados:, ya_en_la_lista: [] }.to_json)
@@ -1101,7 +977,6 @@ describe 'BotClient' do
     end
 
     it 'LV12: avisa cuáles ya estaban en la lista para ver al agregar todos los recomendados' do
-      token = 'fake_token'
       respuesta = { agregados: [{ imdb_id: 'tt0095016', tipo: 'pelicula', titulo: 'Duro de Matar', anio: 1988 }],
                     ya_en_la_lista: [{ imdb_id: 'tt0133093', tipo: 'pelicula', titulo: 'Matrix', anio: 1999 }] }
       stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 201, body: respuesta.to_json)
@@ -1116,7 +991,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que el contenido elegido con un botón ya está en la lista para ver' do
-      token = 'fake_token'
       stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 409, body: { error: 'El contenido ya está en la lista para ver' }.to_json)
 
       when_i_tap_button(token, 'lista:tt0133093', texto_pregunta: "Te recomiendo:\n1. Matrix (Acción)\n2. Duro de Matar (Acción)")
@@ -1129,7 +1003,6 @@ describe 'BotClient' do
     end
 
     it 'avisa que hubo un problema técnico si la API falla al agregar a la lista para ver con un botón' do
-      token = 'fake_token'
       stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 500)
 
       when_i_tap_button(token, 'lista:tt0133093', texto_pregunta: "Te recomiendo:\n1. Matrix (Acción)\n2. Duro de Matar (Acción)")
