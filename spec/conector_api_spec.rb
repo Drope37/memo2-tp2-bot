@@ -69,9 +69,10 @@ describe ConectorApi do
   it 'pide a la API las novedades semanales de la cuenta' do
     stub_request(:get, "#{api_url}/novedades/semanales")
       .with(query: { telegram_id: '141733544' })
-      .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'] }].to_json)
+      .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'], capitulos_nuevos: false, temporada: nil }].to_json)
 
-    expect(conector_api.novedades_semanales(141_733_544)).to eq [{ 'titulo' => 'Matrix', 'generos' => ['Acción'] }]
+    expect(conector_api.novedades_semanales(141_733_544))
+      .to eq [{ 'titulo' => 'Matrix', 'generos' => ['Acción'], 'capitulos_nuevos' => false, 'temporada' => nil }]
   end
 
   it 'lanza UsuarioNoRegistradoError si la API responde que la cuenta no está registrada' do

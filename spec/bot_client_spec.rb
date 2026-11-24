@@ -331,7 +331,7 @@ describe 'BotClient' do
       token = 'fake_token'
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })
-        .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'] }].to_json)
+        .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'], capitulos_nuevos: false, temporada: nil }].to_json)
 
       when_i_send_text(token, 'novedades')
       envio = then_i_get_text(token, "Novedades de la semana:\n- Matrix (Acción)")
@@ -357,8 +357,9 @@ describe 'BotClient' do
 
     it 'NS2 y NS8: muestra varias novedades en el orden en que las manda la API' do
       token = 'fake_token'
-      novedades = [{ titulo: 'Matrix', generos: ['Ciencia ficción'] }, { titulo: 'Gladiador', generos: ['Acción'] },
-                   { titulo: 'Duro de matar', generos: ['Acción'] }]
+      novedades = [{ titulo: 'Matrix', generos: ['Ciencia ficción'], capitulos_nuevos: false, temporada: nil },
+                   { titulo: 'Gladiador', generos: ['Acción'], capitulos_nuevos: false, temporada: nil },
+                   { titulo: 'Duro de matar', generos: ['Acción'], capitulos_nuevos: false, temporada: nil }]
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' }).to_return(status: 200, body: novedades.to_json)
 
@@ -410,7 +411,7 @@ describe 'BotClient' do
       when_groq_answers('novedades_semanales')
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })
-        .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'] }].to_json)
+        .to_return(status: 200, body: [{ titulo: 'Matrix', generos: ['Acción'], capitulos_nuevos: false, temporada: nil }].to_json)
 
       when_i_send_text(token, '¿qué hay de nuevo esta semana?')
       envio = then_i_get_text(token, "Novedades de la semana:\n- Matrix (Acción)")
