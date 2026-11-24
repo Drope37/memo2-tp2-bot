@@ -367,4 +367,10 @@ describe ConectorApi do
 
     expect { conector_api.agregar_a_lista_por_titulo(141_733_544, 'Gladiator') }.to raise_error(ContenidoInexistenteError)
   end
+
+  it 'lanza ContenidoYaEnListaError si el contenido que se pide agregar ya está en la lista' do
+    stub_request(:post, "#{api_url}/lista-para-ver").to_return(status: 409, body: { error: 'El contenido ya está en la lista para ver' }.to_json)
+
+    expect { conector_api.agregar_a_lista_por_titulo(141_733_544, 'Dark') }.to raise_error(ContenidoYaEnListaError)
+  end
 end

@@ -73,6 +73,7 @@ class ConectorApi
   def agregar_a_lista_por_titulo(telegram_id, titulo)
     response = pedir(:post, '/lista-para-ver', { telegram_id:, titulo: })
     raise ContenidoInexistenteError if response.status == 404
+    raise ContenidoYaEnListaError if response.status == 409
     return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if response.status == 300
 
     JSON.parse(response.body)

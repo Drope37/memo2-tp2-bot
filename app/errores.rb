@@ -33,3 +33,6 @@ end
 
 class InformacionNoEncontradaError < StandardError
 end
+
+class ContenidoYaEnListaError < StandardError
+end
