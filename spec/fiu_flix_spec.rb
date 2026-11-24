@@ -181,4 +181,12 @@ describe FiuFlix do
     expect(described_class.new(conector_api, traductor:).informacion_de_contenido_elegido(141_733_544, 'tt0054215'))
       .to eq('titulo' => 'Psycho', 'sinopsis' => 'A secretary embezzles money.')
   end
+
+  it 'pide a la API la lista para ver de la cuenta' do
+    conector_api = instance_double(ConectorApi)
+    lista = [{ 'imdb_id' => 'tt0133093', 'tipo' => 'pelicula', 'titulo' => 'Matrix', 'anio' => 1999 }]
+    allow(conector_api).to receive(:lista_para_ver).with(141_733_544).and_return(lista)
+
+    expect(described_class.new(conector_api).lista_para_ver(141_733_544)).to eq lista
+  end
 end
