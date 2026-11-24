@@ -101,4 +101,14 @@ describe ClasificadorGroq do
 
     expect(clasificador.pedido('mostrame mi lista')).to eq Pedido.new(:ver_lista)
   end
+
+  it 'le pide a Groq la etiqueta de ver la lista si el usuario pide ver su lista' do
+    instruccion = a_string_including('ver_lista (el usuario pide ver su lista para ver)')
+    pedido = stub_request(:post, groq_url)
+             .with(body: hash_including(messages: array_including(hash_including('role' => 'system', 'content' => instruccion))))
+             .to_return(status: 200, body: { choices: [{ message: { content: 'ver_lista' } }] }.to_json)
+    clasificador.pedido('mostrame mi lista')
+
+    expect(pedido).to have_been_requested
+  end
 end
