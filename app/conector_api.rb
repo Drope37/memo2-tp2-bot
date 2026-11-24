@@ -5,6 +5,7 @@ require_relative 'opciones_de_contenido'
 
 class ConectorApi
   CABECERA_CORRELATION_ID = 'cid'.freeze
+  ERRORES_AL_AGREGAR_A_LISTA = { 403 => UsuarioNoRegistradoError, 404 => ContenidoInexistenteError, 409 => ContenidoYaEnListaError }.freeze
 
   def initialize(api_url, logger: SemanticLogger['ConectorApi'])
     @api_url = api_url
@@ -70,16 +71,7 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
-  def agregar_a_lista_por_titulo(telegram_id, titulo) # rubocop:disable Metrics/AbcSize
-    response = pedir(:post, '/lista-para-ver', { telegram_id:, titulo: })
-    raise ContenidoInexistenteError if response.status == 404
-    raise ContenidoYaEnListaError if response.status == 409
-    raise UsuarioNoRegistradoError if response.status == 403
-    return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if response.status == 300
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al agregar a la lista para ver" unless response.status == 201
-
-    JSON.parse(response.body)
-  end
+  def agregar_a_lista_por_titulo(telegram_id, titulo) = agregar_a_lista({ telegram_id:, titulo: })
 
   def informacion_de_contenido(telegram_id, titulo) = pedir_informacion('/contenidos/informacion', { titulo:, telegram_id: })
 
@@ -92,6 +84,16 @@ class ConectorApi
     response = metodo == :get ? Faraday.get(url, datos, cabeceras) : Faraday.public_send(metodo, url, datos.to_json, cabeceras)
     @logger.info("#{metodo.upcase} #{url}: HTTP #{response.status}")
     response
+  end
+
+  def agregar_a_lista(datos)
+    response = pedir(:post, '/lista-para-ver', datos)
+    error = ERRORES_AL_AGREGAR_A_LISTA[response.status]
+    raise error if error
+    return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if response.status == 300
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al agregar a la lista para ver" unless response.status == 201
+
+    JSON.parse(response.body)
   end
 
   def pedir_informacion(ruta, parametros)
