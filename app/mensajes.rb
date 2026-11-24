@@ -57,9 +57,9 @@ module Mensajes
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [botones])
   end
 
-  def self.teclado_de_opciones(opciones)
+  def self.teclado_de_opciones(opciones, accion = 'info')
     botones = opciones.map do |opcion|
-      [Telegram::Bot::Types::InlineKeyboardButton.new(text: contenido_resumido(opcion), callback_data: "info:#{opcion['imdb_id']}")]
+      [Telegram::Bot::Types::InlineKeyboardButton.new(text: contenido_resumido(opcion), callback_data: "#{accion}:#{opcion['imdb_id']}")]
     end
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: botones)
   end

@@ -24,7 +24,9 @@ module RespuestasDeInformacion
     responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
 
-  def mostrar_opciones(bot, message, opciones) = bot.api.send_message(chat_id: message.chat.id, text: Mensajes::MENSAJE_ELEGIR_CONTENIDO, reply_markup: Mensajes.teclado_de_opciones(opciones))
+  def mostrar_opciones(bot, message, opciones, accion = 'info')
+    bot.api.send_message(chat_id: message.chat.id, text: Mensajes::MENSAJE_ELEGIR_CONTENIDO, reply_markup: Mensajes.teclado_de_opciones(opciones, accion))
+  end
 
   def mostrar_poster(bot, message, poster)
     bot.api.send_photo(chat_id: message.chat.id, photo: poster) if poster

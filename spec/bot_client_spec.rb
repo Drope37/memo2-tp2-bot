@@ -1133,5 +1133,20 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'LV4: ofrece elegir entre los contenidos que tienen el título que se pide agregar a la lista' do
+      token = 'fake_token'
+      when_groq_answers('agregar_a_lista|Psicosis')
+      opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt0155975', tipo: 'pelicula', titulo: 'Psicosis', anio: 1998 }]
+      stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 300, body: opciones.to_json)
+
+      when_i_send_text(token, 'agregá Psicosis a mi lista')
+      envio = then_i_get_options(token, 'Encontré más de un contenido con ese título. ¿Cuál querés?',
+                                 [['Película: Psicosis (1960)', 'lista:tt0054215'], ['Película: Psicosis (1998)', 'lista:tt0155975']])
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
