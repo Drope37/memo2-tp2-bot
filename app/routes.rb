@@ -39,7 +39,9 @@ class Routes
 
   def self.mostrar_recomendacion(bot, message, genero)
     recomendados = fiu_flix.recomendacion(message.chat.id, genero)
-    responder(bot, message, Mensajes.recomendacion(recomendados, genero))
+    return responder(bot, message, Mensajes.recomendacion(recomendados, genero)) if recomendados.empty?
+
+    bot.api.send_message(chat_id: message.chat.id, text: Mensajes.recomendacion(recomendados, genero), reply_markup: Mensajes.teclado_de_recomendacion(recomendados))
   rescue GeneroNoConfiguradoError
     responder(bot, message, "No tenemos contenido del género #{genero}.")
   rescue UsuarioNoRegistradoError

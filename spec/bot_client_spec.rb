@@ -128,6 +128,15 @@ def then_i_get_options(token, message_text, botones)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def then_i_get_keyboard(token, message_text, filas)
+  teclado = filas.map { |fila| fila.map { |texto, dato| { text: texto, callback_data: dato } } }
+  body = { ok: true, result: { message_id: 12, date: 1_557_782_999, chat: { id: 141_733_544, type: 'private' }, text: message_text } }
+
+  stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
+    .with(body: { 'chat_id' => '141733544', 'text' => message_text, 'reply_markup' => { inline_keyboard: teclado }.to_json })
+    .to_return(status: 200, body: body.to_json, headers: {})
+end
+
 describe 'BotClient' do
   let(:pedidos_esperados) do
     <<~TEXTO.chomp
@@ -691,11 +700,12 @@ describe 'BotClient' do
     it 'RG1: recomienda dos contenidos del género que se pide con otras palabras' do
       token = 'fake_token'
       when_groq_answers('recomendacion|Acción')
-      recomendados = [{ titulo: 'Matrix', generos: ['Acción'] }, { titulo: 'Duro de Matar', generos: ['Acción'] }]
+      recomendados = [{ imdb_id: 'tt0133093', titulo: 'Matrix', generos: ['Acción'] }, { imdb_id: 'tt0095016', titulo: 'Duro de Matar', generos: ['Acción'] }]
       stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544', genero: 'Acción' }).to_return(status: 200, body: recomendados.to_json)
 
       when_i_send_text(token, 'recomendame una de acción')
-      envio = then_i_get_text(token, "Te recomiendo:\n1. Matrix (Acción)\n2. Duro de Matar (Acción)")
+      envio = then_i_get_keyboard(token, "Te recomiendo:\n1. Matrix (Acción)\n2. Duro de Matar (Acción)",
+                                  [[['Agregar 1', 'lista:tt0133093'], ['Agregar 2', 'lista:tt0095016']], [['Agregar todas', 'lista:tt0133093,tt0095016']]])
 
       BotClient.new(token).run_once
 
@@ -765,9 +775,10 @@ describe 'BotClient' do
       token = 'fake_token'
       when_i_send_text(token, 'recomendame algo')
       when_groq_answers('recomendacion')
-      recomendados = [{ titulo: 'Titanic', generos: ['Romance'] }, { titulo: 'Gladiador', generos: ['Acción'] }]
+      recomendados = [{ imdb_id: 'tt0120338', titulo: 'Titanic', generos: ['Romance'] }, { imdb_id: 'tt0172495', titulo: 'Gladiador', generos: ['Acción'] }]
       consulta = stub_request(:get, 'https://api.test/recomendaciones').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: recomendados.to_json)
-      envio = then_i_get_text(token, "Te recomiendo:\n1. Titanic (Romance)\n2. Gladiador (Acción)")
+      envio = then_i_get_keyboard(token, "Te recomiendo:\n1. Titanic (Romance)\n2. Gladiador (Acción)",
+                                  [[['Agregar 1', 'lista:tt0120338'], ['Agregar 2', 'lista:tt0172495']], [['Agregar todas', 'lista:tt0120338,tt0172495']]])
 
       BotClient.new(token).run_once
 

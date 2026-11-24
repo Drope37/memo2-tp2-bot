@@ -63,6 +63,14 @@ module Mensajes
     Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [botones])
   end
 
+  def self.teclado_de_recomendacion(recomendados)
+    agregar_cada_uno = recomendados.each_with_index.map do |contenido, posicion|
+      Telegram::Bot::Types::InlineKeyboardButton.new(text: "Agregar #{posicion + 1}", callback_data: "lista:#{contenido['imdb_id']}")
+    end
+    agregar_todas = Telegram::Bot::Types::InlineKeyboardButton.new(text: 'Agregar todas', callback_data: "lista:#{recomendados.map { |contenido| contenido['imdb_id'] }.join(',')}")
+    Telegram::Bot::Types::InlineKeyboardMarkup.new(inline_keyboard: [agregar_cada_uno, [agregar_todas]])
+  end
+
   def self.teclado_de_opciones(opciones, accion = 'info')
     botones = opciones.map do |opcion|
       [Telegram::Bot::Types::InlineKeyboardButton.new(text: contenido_resumido(opcion), callback_data: "#{accion}:#{opcion['imdb_id']}")]
