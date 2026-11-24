@@ -111,4 +111,11 @@ describe ClasificadorGroq do
 
     expect(pedido).to have_been_requested
   end
+
+  it 'reconoce un pedido de agregar a la lista para ver con el título que nombra el usuario' do
+    stub_request(:post, groq_url)
+      .to_return(status: 200, body: { choices: [{ message: { content: 'agregar_a_lista|Dark' } }] }.to_json)
+
+    expect(clasificador.pedido('agregá Dark a mi lista')).to eq Pedido.new(intencion: :agregar_a_lista, titulo: 'Dark')
+  end
 end
