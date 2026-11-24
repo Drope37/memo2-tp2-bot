@@ -3,7 +3,7 @@ require 'semantic_logger'
 require_relative 'errores'
 require_relative 'opciones_de_contenido'
 
-class ConectorApi
+class ConectorApi # rubocop:disable Metrics/ClassLength
   CABECERA_CORRELATION_ID = 'cid'.freeze
 
   def initialize(api_url, logger: SemanticLogger['ConectorApi'])
@@ -90,6 +90,8 @@ class ConectorApi
     url = "#{@api_url}/lista-para-ver"
     response = Faraday.post(url, { telegram_id:, titulo: }.to_json, cabeceras)
     @logger.info("POST #{url}: HTTP #{response.status}")
+    return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if response.status == 300
+
     JSON.parse(response.body)
   end
 

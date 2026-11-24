@@ -354,4 +354,11 @@ describe ConectorApi do
 
     described_class.new(api_url, logger:).agregar_a_lista_por_titulo(141_733_544, 'Dark')
   end
+
+  it 'devuelve las opciones cuando hay varios contenidos con el título que se pide agregar a la lista' do
+    opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt0155975', tipo: 'pelicula', titulo: 'Psicosis', anio: 1998 }]
+    stub_request(:post, "#{api_url}/lista-para-ver").to_return(status: 300, body: opciones.to_json)
+
+    expect(conector_api.agregar_a_lista_por_titulo(141_733_544, 'Psicosis')).to eq OpcionesDeContenido.new(opciones: JSON.parse(opciones.to_json))
+  end
 end
