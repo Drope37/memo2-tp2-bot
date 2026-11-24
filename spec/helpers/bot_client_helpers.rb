@@ -28,17 +28,7 @@ module BotClientHelpers
   end
 
   def then_i_get_text(token, message_text)
-    body = { "ok": true,
-             "result": { "message_id": 12,
-                         "from": { "id": 715_612_264, "is_bot": true, "first_name": 'fiuba-memo2-prueba', "username": 'fiuba_memo2_bot' },
-                         "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "type": 'private' },
-                         "date": 1_557_782_999, "text": message_text } }
-
-    stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-      .with(
-        body: { 'chat_id' => '141733544', 'text' => message_text }
-      )
-      .to_return(status: 200, body: body.to_json, headers: {})
+    stub_send_message(token, message_text)
   end
 
   def when_groq_answers(content)
@@ -118,11 +108,19 @@ module BotClientHelpers
 
   def then_i_get_keyboard(token, message_text, filas)
     teclado = filas.map { |fila| fila.map { |texto, dato| { text: texto, callback_data: dato } } }
-    body = { ok: true, result: { message_id: 12, date: 1_557_782_999, chat: { id: 141_733_544, type: 'private' }, text: message_text } }
+    stub_send_message(token, message_text, reply_markup: { inline_keyboard: teclado })
+  end
+
+  private
+
+  def stub_send_message(token, message_text, reply_markup: nil)
+    pedido = { 'chat_id' => '141733544', 'text' => message_text }
+    pedido['reply_markup'] = reply_markup.to_json if reply_markup
+    respuesta = { ok: true, result: { message_id: 12, date: 1_557_782_999, chat: { id: 141_733_544, type: 'private' }, text: message_text } }
 
     stub_request(:post, "https://api.telegram.org/bot#{token}/sendMessage")
-      .with(body: { 'chat_id' => '141733544', 'text' => message_text, 'reply_markup' => { inline_keyboard: teclado }.to_json })
-      .to_return(status: 200, body: body.to_json, headers: {})
+      .with(body: pedido)
+      .to_return(status: 200, body: respuesta.to_json, headers: {})
   end
 end
 
