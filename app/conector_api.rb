@@ -77,7 +77,9 @@ class ConectorApi
   end
 
   def lista_para_ver(telegram_id)
-    response = Faraday.get("#{@api_url}/lista-para-ver", { telegram_id: }, cabeceras)
+    url = "#{@api_url}/lista-para-ver"
+    response = Faraday.get(url, { telegram_id: }, cabeceras)
+    @logger.info("GET #{url}: HTTP #{response.status}")
     JSON.parse(response.body)
   end
 

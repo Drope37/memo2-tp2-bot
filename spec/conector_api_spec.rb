@@ -315,4 +315,13 @@ describe ConectorApi do
 
     expect(conector_api.lista_para_ver(141_733_544)).to eq [{ 'imdb_id' => 'tt0133093', 'tipo' => 'pelicula', 'titulo' => 'Matrix', 'anio' => 1999 }]
   end
+
+  it 'loguea el pedido de la lista para ver con el código de respuesta' do
+    logger = instance_double(SemanticLogger::Logger)
+    stub_request(:get, "#{api_url}/lista-para-ver").with(query: { telegram_id: '141733544' }).to_return(status: 200, body: '[]')
+
+    expect(logger).to receive(:info).with("GET #{api_url}/lista-para-ver: HTTP 200")
+
+    described_class.new(api_url, logger:).lista_para_ver(141_733_544)
+  end
 end
