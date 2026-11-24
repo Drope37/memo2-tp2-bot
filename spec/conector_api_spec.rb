@@ -330,4 +330,10 @@ describe ConectorApi do
 
     expect { conector_api.lista_para_ver(141_733_544) }.to raise_error(UsuarioNoRegistradoError)
   end
+
+  it 'lanza ErrorDeApi si la API falla al pedir la lista para ver' do
+    stub_request(:get, "#{api_url}/lista-para-ver").with(query: { telegram_id: '141733544' }).to_return(status: 500)
+
+    expect { conector_api.lista_para_ver(141_733_544) }.to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al pedir la lista para ver')
+  end
 end
