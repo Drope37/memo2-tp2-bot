@@ -37,6 +37,7 @@ module Mensajes
 
   def self.titulo_de_novedad(novedad)
     return novedad['titulo'] unless novedad['capitulos_nuevos']
+    return "#{novedad['titulo']} - capítulos nuevos" if novedad['temporada'].nil?
 
     "#{novedad['titulo']} - Temporada #{novedad['temporada']} capítulos nuevos"
   end

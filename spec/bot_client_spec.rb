@@ -411,6 +411,20 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'NS12: muestra los capítulos nuevos de una miniserie' do
+      token = 'fake_token'
+      novedades = [{ titulo: 'Chernobyl', generos: ['Drama'], capitulos_nuevos: true, temporada: nil }]
+      stub_request(:get, 'https://api.test/novedades/semanales')
+        .with(query: { telegram_id: '141733544' }).to_return(status: 200, body: novedades.to_json)
+
+      when_i_send_text(token, 'novedades')
+      envio = then_i_get_text(token, "Novedades de la semana:\n- Chernobyl - capítulos nuevos (Drama)")
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 
   describe 'lenguaje natural' do
