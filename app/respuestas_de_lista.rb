@@ -24,4 +24,11 @@ module RespuestasDeLista
   rescue ErrorDeApi
     responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
+
+  def agregar_elegidos(bot, callback, imdb_ids)
+    resultado = fiu_flix.agregar_a_lista_elegidos(callback.message.chat.id, imdb_ids)
+    responder(bot, callback.message, Mensajes.contenidos_agregados(resultado))
+  ensure
+    bot.api.answer_callback_query(callback_query_id: callback.id)
+  end
 end

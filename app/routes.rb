@@ -101,6 +101,10 @@ class Routes
     bot.api.answer_callback_query(callback_query_id: callback.id)
   end
 
+  on_callback_data_pattern(/\Alista:(?<imdb_ids>[^:]+)\z/) do |bot, callback, args|
+    agregar_elegidos(bot, callback, args['imdb_ids'].split(','))
+  end
+
   on_callback_data_pattern(/\Ainfo:(?<imdb_id>[^:]+)\z/) do |bot, callback, args|
     informacion = fiu_flix_con_traductor.informacion_de_contenido_elegido(callback.message.chat.id, args['imdb_id'])
     mostrar_poster(bot, callback.message, informacion['poster'])

@@ -1175,7 +1175,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'LV5: agrega a la lista para ver el contenido elegido con un botón', skip: 'el bot todavía no atiende los botones de la lista' do
+    it 'LV5: agrega a la lista para ver el contenido elegido con un botón' do
       token = 'fake_token'
       respuesta = { agregados: [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }], ya_en_la_lista: [] }
       stub_request(:post, 'https://api.test/lista-para-ver').with(body: { telegram_id: 141_733_544, imdb_ids: ['tt0054215'] }.to_json).to_return(status: 201, body: respuesta.to_json)
