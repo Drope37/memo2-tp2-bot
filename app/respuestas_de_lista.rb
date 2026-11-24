@@ -28,6 +28,8 @@ module RespuestasDeLista
   def agregar_elegidos(bot, callback, imdb_ids)
     resultado = fiu_flix.agregar_a_lista_elegidos(callback.message.chat.id, imdb_ids)
     responder(bot, callback.message, Mensajes.contenidos_agregados(resultado))
+  rescue ContenidoYaEnListaError
+    responder(bot, callback.message, Mensajes::MENSAJE_CONTENIDO_YA_EN_LA_LISTA)
   ensure
     bot.api.answer_callback_query(callback_query_id: callback.id)
   end

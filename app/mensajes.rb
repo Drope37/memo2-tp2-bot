@@ -5,6 +5,7 @@ module Mensajes
   MENSAJE_ELEGIR_CONTENIDO = 'Encontré más de un contenido con ese título. ¿Cuál querés?'.freeze
   MENSAJE_INFORMACION_NO_ENCONTRADA = 'No encontré información sobre ese contenido.'.freeze
   MENSAJE_LISTA_PARA_VER_VACIA = 'Tu lista para ver está vacía.'.freeze
+  MENSAJE_CONTENIDO_YA_EN_LA_LISTA = 'Ese contenido ya está en tu lista para ver.'.freeze
   TIPOS_DE_CONTENIDO = { 'pelicula' => 'Película', 'serie' => 'Serie', 'miniserie' => 'Miniserie' }.freeze
 
   PEDIDOS_DISPONIBLES = <<~TEXTO.chomp.freeze

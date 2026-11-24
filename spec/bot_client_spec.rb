@@ -1232,5 +1232,18 @@ describe 'BotClient' do
 
       expect([envio, respuesta_al_boton]).to all(have_been_requested)
     end
+
+    it 'avisa que el contenido elegido con un botón ya está en la lista para ver' do
+      token = 'fake_token'
+      stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 409, body: { error: 'El contenido ya está en la lista para ver' }.to_json)
+
+      when_i_tap_button(token, 'lista:tt0133093', texto_pregunta: "Te recomiendo:\n1. Matrix (Acción)\n2. Duro de Matar (Acción)")
+      envio = then_i_get_text(token, 'Ese contenido ya está en tu lista para ver.')
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([envio, respuesta_al_boton]).to all(have_been_requested)
+    end
   end
 end
