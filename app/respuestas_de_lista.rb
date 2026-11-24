@@ -30,6 +30,8 @@ module RespuestasDeLista
     responder(bot, callback.message, Mensajes.contenidos_agregados(resultado))
   rescue ContenidoYaEnListaError
     responder(bot, callback.message, Mensajes::MENSAJE_CONTENIDO_YA_EN_LA_LISTA)
+  rescue ErrorDeApi
+    responder(bot, callback.message, Mensajes::MENSAJE_ERROR_TECNICO)
   ensure
     bot.api.answer_callback_query(callback_query_id: callback.id)
   end

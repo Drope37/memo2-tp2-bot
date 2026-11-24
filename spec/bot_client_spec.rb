@@ -1245,5 +1245,18 @@ describe 'BotClient' do
 
       expect([envio, respuesta_al_boton]).to all(have_been_requested)
     end
+
+    it 'avisa que hubo un problema técnico si la API falla al agregar a la lista para ver con un botón' do
+      token = 'fake_token'
+      stub_request(:post, 'https://api.test/lista-para-ver').to_return(status: 500)
+
+      when_i_tap_button(token, 'lista:tt0133093', texto_pregunta: "Te recomiendo:\n1. Matrix (Acción)\n2. Duro de Matar (Acción)")
+      envio = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([envio, respuesta_al_boton]).to all(have_been_requested)
+    end
   end
 end
