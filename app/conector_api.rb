@@ -70,12 +70,13 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
-  def agregar_a_lista_por_titulo(telegram_id, titulo)
+  def agregar_a_lista_por_titulo(telegram_id, titulo) # rubocop:disable Metrics/AbcSize
     response = pedir(:post, '/lista-para-ver', { telegram_id:, titulo: })
     raise ContenidoInexistenteError if response.status == 404
     raise ContenidoYaEnListaError if response.status == 409
     raise UsuarioNoRegistradoError if response.status == 403
     return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if response.status == 300
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al agregar a la lista para ver" unless response.status == 201
 
     JSON.parse(response.body)
   end

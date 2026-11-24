@@ -379,4 +379,10 @@ describe ConectorApi do
 
     expect { conector_api.agregar_a_lista_por_titulo(141_733_544, 'Dark') }.to raise_error(UsuarioNoRegistradoError)
   end
+
+  it 'lanza ErrorDeApi si la API falla al pedir agregar a la lista' do
+    stub_request(:post, "#{api_url}/lista-para-ver").to_return(status: 500)
+
+    expect { conector_api.agregar_a_lista_por_titulo(141_733_544, 'Dark') }.to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al agregar a la lista para ver')
+  end
 end
