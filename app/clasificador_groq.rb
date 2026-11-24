@@ -5,6 +5,8 @@ require_relative 'errores'
 require_relative 'pedido'
 
 class ClasificadorGroq
+  INTENCIONES_SIN_ARGUMENTO = { 'novedades_semanales' => :novedades_semanales, 'ver_lista' => :ver_lista }.freeze
+  INTENCIONES_CON_TITULO = { 'informacion' => :informacion, 'agregar_a_lista' => :agregar_a_lista }.freeze
   INSTRUCCIONES = 'Sos el clasificador de pedidos del bot de FiuFlix. Respondé solo con una de estas etiquetas, sin ningún otro texto: ' \
                   'novedades_semanales (el usuario pide las novedades de la semana). ' \
                   'recomendacion (el usuario pide una recomendación sin nombrar un género), ' \
@@ -36,13 +38,11 @@ class ClasificadorGroq
 
   private
 
-  def pedido_desde(etiqueta) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+  def pedido_desde(etiqueta)
     intencion, argumento = etiqueta.to_s.split('|', 2)
-    return Pedido.new(:novedades_semanales) if intencion == 'novedades_semanales'
+    return Pedido.new(INTENCIONES_SIN_ARGUMENTO[intencion]) if INTENCIONES_SIN_ARGUMENTO.key?(intencion)
     return Pedido.new(:recomendacion, argumento&.strip) if intencion == 'recomendacion'
-    return Pedido.new(:ver_lista) if intencion == 'ver_lista'
-    return Pedido.new(intencion: :informacion, titulo: argumento.strip) if intencion == 'informacion' && argumento
-    return Pedido.new(intencion: :agregar_a_lista, titulo: argumento.strip) if intencion == 'agregar_a_lista' && argumento
+    return Pedido.new(intencion: INTENCIONES_CON_TITULO[intencion], titulo: argumento.strip) if INTENCIONES_CON_TITULO.key?(intencion) && argumento
 
     Pedido.new(:otra)
   end
