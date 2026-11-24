@@ -308,4 +308,11 @@ describe ConectorApi do
 
     expect { conector_api.informacion_de_contenido_elegido(141_733_544, 'tt0054215') }.to raise_error(ErrorDeApi, 'La API respondió HTTP 503 al pedir información')
   end
+
+  it 'pide a la API la lista para ver de la cuenta' do
+    lista = [{ imdb_id: 'tt0133093', tipo: 'pelicula', titulo: 'Matrix', anio: 1999 }]
+    stub_request(:get, "#{api_url}/lista-para-ver").with(query: { telegram_id: '141733544' }).to_return(status: 200, body: lista.to_json)
+
+    expect(conector_api.lista_para_ver(141_733_544)).to eq [{ 'imdb_id' => 'tt0133093', 'tipo' => 'pelicula', 'titulo' => 'Matrix', 'anio' => 1999 }]
+  end
 end

@@ -76,6 +76,11 @@ class ConectorApi
     JSON.parse(response.body)
   end
 
+  def lista_para_ver(telegram_id)
+    response = Faraday.get("#{@api_url}/lista-para-ver", { telegram_id: }, cabeceras)
+    JSON.parse(response.body)
+  end
+
   def informacion_de_contenido(telegram_id, titulo) = pedir_informacion("#{@api_url}/contenidos/informacion", { titulo:, telegram_id: })
 
   def informacion_de_contenido_elegido(telegram_id, imdb_id) = pedir_informacion("#{@api_url}/contenidos/#{imdb_id}/informacion", { telegram_id: })

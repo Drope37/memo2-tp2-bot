@@ -1006,4 +1006,25 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
   end
+
+  describe 'lista para ver' do
+    before :each do
+      stub_const('ENV', ENV.to_hash.merge('API_URL' => 'https://api.test', 'GROQ_URL' => 'https://api.groq.com/openai/v1/chat/completions',
+                                          'GROQ_API_KEY' => 'fake_groq_key', 'GROQ_MODEL' => 'modelo-de-prueba'))
+    end
+
+    it 'LV8: muestra los contenidos de la lista para ver', skip: 'el bot todavía no reconoce el pedido de ver la lista' do
+      token = 'fake_token'
+      when_groq_answers('ver_lista')
+      lista = [{ imdb_id: 'tt0133093', tipo: 'pelicula', titulo: 'Matrix', anio: 1999 }, { imdb_id: 'tt5753856', tipo: 'serie', titulo: 'Dark', anio: 2017 }]
+      stub_request(:get, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: lista.to_json)
+
+      when_i_send_text(token, 'mostrame mi lista')
+      envio = then_i_get_text(token, "Tu lista para ver:\n1. Película: Matrix (1999)\n2. Serie: Dark (2017)")
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
+  end
 end
