@@ -26,8 +26,10 @@ module RespuestasDeLista
   end
 
   def quitar_por_titulo(bot, message, titulo)
-    quitado = fiu_flix.quitar_de_lista_por_titulo(message.chat.id, titulo)
-    responder(bot, message, Mensajes.contenido_quitado(quitado))
+    resultado = fiu_flix.quitar_de_lista_por_titulo(message.chat.id, titulo)
+    return mostrar_opciones(bot, message, resultado.opciones, 'quitar') if resultado.is_a?(OpcionesDeContenido)
+
+    responder(bot, message, Mensajes.contenido_quitado(resultado))
   rescue ContenidoNoEstaEnListaError
     responder(bot, message, Mensajes.no_esta_en_tu_lista(titulo))
   rescue UsuarioNoRegistradoError
