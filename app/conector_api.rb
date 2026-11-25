@@ -3,7 +3,7 @@ require 'semantic_logger'
 require_relative 'errores'
 require_relative 'opciones_de_contenido'
 
-class ConectorApi # rubocop:disable Metrics/ClassLength
+class ConectorApi
   CABECERA_CORRELATION_ID = 'cid'.freeze
   ERRORES_AL_AGREGAR_A_LISTA = { 403 => UsuarioNoRegistradoError, 404 => ContenidoInexistenteError, 409 => ContenidoYaEnListaError }.freeze
   SEGUNDOS_DE_ESPERA = 5
@@ -24,7 +24,7 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
   def registrar(telegram_id, email)
     response = pedir(:post, '/usuarios', { telegram_id:, email: })
     raise MailInvalidoError if response.status == 400
-    raise MailYaRegistradoError if mail_ya_registrado?(response)
+    raise MailYaRegistradoError if respondio_error?(response, 409, 'El mail ya está registrado')
     raise CuentaYaRegistradaError if response.status == 409
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al registrar la cuenta" unless response.status == 201
   end
@@ -117,17 +117,11 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
   end
 
   def error_de_contenido_no_encontrado(response)
-    informacion_no_encontrada?(response) ? InformacionNoEncontradaError : ContenidoInexistenteError
+    respondio_error?(response, 404, 'No hay información del contenido') ? InformacionNoEncontradaError : ContenidoInexistenteError
   end
 
-  def informacion_no_encontrada?(response)
-    response.status == 404 && JSON.parse(response.body.to_s)['error'] == 'No hay información del contenido'
-  rescue JSON::ParserError
-    false
-  end
-
-  def mail_ya_registrado?(response)
-    response.status == 409 && JSON.parse(response.body.to_s)['error'] == 'El mail ya está registrado'
+  def respondio_error?(response, estado, mensaje)
+    response.status == estado && JSON.parse(response.body.to_s)['error'] == mensaje
   rescue JSON::ParserError
     false
   end
