@@ -141,4 +141,15 @@ describe ClasificadorGroq do
 
     expect(clasificador.pedido('sacá Matrix de mi lista')).to eq Pedido.new(intencion: :quitar_de_lista, titulo: 'Matrix')
   end
+
+  it 'le pide a Groq la etiqueta de quitar de la lista con el título que nombra el usuario' do
+    instruccion = a_string_including('quitar_de_lista|<título> (el usuario pide sacar o quitar una película, serie o miniserie de su lista para ver; ' \
+                                     'copiá el título tal como lo escribió, por ejemplo quitar_de_lista|Matrix)')
+    pedido = stub_request(:post, groq_url)
+             .with(body: hash_including(messages: array_including(hash_including('role' => 'system', 'content' => instruccion))))
+             .to_return(status: 200, body: { choices: [{ message: { content: 'quitar_de_lista|Matrix' } }] }.to_json)
+    clasificador.pedido('sacá Matrix de mi lista')
+
+    expect(pedido).to have_been_requested
+  end
 end
