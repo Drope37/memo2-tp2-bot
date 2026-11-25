@@ -7,6 +7,12 @@ describe ConectorApi do
   let(:usuario_url) { "#{api_url}/usuarios?telegram_id=141733544" } # URL de ejemplo para el usuario con ID 141733544
   let(:conector_api) { described_class.new(api_url) }
 
+  it 'issue-41: configura los límites de espera de la API' do
+    expect(Faraday).to receive(:new).with(request: { open_timeout: 5, timeout: 5 }).and_call_original
+
+    described_class.new(api_url)
+  end
+
   it 'indica que la cuenta no esta registrada si la API no devuelve usuarios' do
     stub_request(:get, usuario_url).to_return(status: 200, body: '[]')
 

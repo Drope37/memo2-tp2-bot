@@ -6,10 +6,12 @@ require_relative 'opciones_de_contenido'
 class ConectorApi
   CABECERA_CORRELATION_ID = 'cid'.freeze
   ERRORES_AL_AGREGAR_A_LISTA = { 403 => UsuarioNoRegistradoError, 404 => ContenidoInexistenteError, 409 => ContenidoYaEnListaError }.freeze
+  SEGUNDOS_DE_ESPERA = 5
 
   def initialize(api_url, logger: SemanticLogger['ConectorApi'])
     @api_url = api_url
     @logger = logger
+    @conexion = Faraday.new(request: { open_timeout: SEGUNDOS_DE_ESPERA, timeout: SEGUNDOS_DE_ESPERA })
   end
 
   def registrado?(telegram_id)
@@ -84,9 +86,11 @@ class ConectorApi
 
   def pedir(metodo, ruta, datos = nil)
     url = "#{@api_url}#{ruta}"
-    response = metodo == :get ? Faraday.get(url, datos, cabeceras) : Faraday.public_send(metodo, url, datos.to_json, cabeceras)
+    response = metodo == :get ? @conexion.get(url, datos, cabeceras) : @conexion.public_send(metodo, url, datos.to_json, cabeceras)
     @logger.info("#{metodo.upcase} #{url}: HTTP #{response.status}")
     response
+  rescue Faraday::Error => e
+    raise ErrorDeApi, "La API no respondió a #{metodo.upcase} #{ruta}: #{e.class}"
   end
 
   def agregar_a_lista(datos)

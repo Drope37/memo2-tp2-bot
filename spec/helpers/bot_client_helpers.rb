@@ -2,13 +2,15 @@ require_relative '../web_mock'
 require_relative '../../app/bot_client'
 
 module BotClientHelpers
-  def when_i_send_text(token, message_text)
-    body = { "ok": true, "result": [{ "update_id": 693_981_718,
-                                      "message": { "message_id": 11,
-                                                   "from": { "id": 141_733_544, "is_bot": false, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "language_code": 'en' },
-                                                   "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter', "username": 'egutter', "type": 'private' },
-                                                   "date": 1_557_782_998, "text": message_text,
-                                                   "entities": [{ "offset": 0, "length": 6, "type": 'bot_command' }] } }] }
+  def when_i_send_text(token, *message_texts)
+    sender = { id: 141_733_544, is_bot: false, first_name: 'Emilio', last_name: 'Gutter', username: 'egutter', language_code: 'en' }
+    chat = { id: 141_733_544, first_name: 'Emilio', last_name: 'Gutter', username: 'egutter', type: 'private' }
+    updates = message_texts.each_with_index.map do |text, index|
+      message = { message_id: 11 + index, from: sender, chat:, date: 1_557_782_998, text:,
+                  entities: [{ offset: 0, length: 6, type: 'bot_command' }] }
+      { update_id: 693_981_718 + index, message: }
+    end
+    body = { ok: true, result: updates }
 
     stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
       .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })

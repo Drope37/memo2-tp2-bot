@@ -97,6 +97,19 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'issue-41: avisa si novedades agota el tiempo de espera de la API y atiende el pedido siguiente' do
+      stub_request(:get, 'https://api.test/novedades/semanales')
+        .with(query: { telegram_id: '141733544' })
+        .to_timeout.then.to_return(status: 200, body: '[]')
+      when_i_send_text(token, 'novedades', 'novedades')
+      aviso = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+      novedades = then_i_get_text(token, 'No hay novedades esta semana.')
+
+      BotClient.new(token).run_once
+
+      expect([aviso, novedades]).to all(have_been_requested)
+    end
   end
 
   describe 'lenguaje natural' do
@@ -201,6 +214,19 @@ describe 'BotClient' do
       BotClient.new(token).run_once
 
       expect(envio).to have_been_requested
+    end
+
+    it 'issue-41: avisa si la API agota el tiempo de espera y atiende el pedido siguiente' do
+      when_groq_answers('recomendacion|Acción')
+      stub_request(:get, 'https://api.test/recomendaciones')
+        .with(query: { telegram_id: '141733544', genero: 'Acción' })
+        .to_raise(Faraday::ConnectionFailed)
+      when_i_send_text(token, 'recomendame una de acción')
+      envio = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested.once
     end
   end
 
@@ -470,6 +496,19 @@ describe 'BotClient' do
       BotClient.new(token).run_once
 
       expect(envio).to have_been_requested
+    end
+
+    it 'issue-41: avisa si la API agota el tiempo de espera y atiende el pedido siguiente' do
+      stub_request(:get, 'https://api.test/contenidos/tt0133093/informacion')
+        .with(query: { telegram_id: '141733544' })
+        .to_raise(Faraday::ConnectionFailed)
+      when_i_tap_button(token, 'info:tt0133093')
+      envio = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+      respuesta_al_boton = then_i_answer_the_button(token)
+
+      BotClient.new(token).run_once
+
+      expect([envio, respuesta_al_boton]).to all(have_been_requested.once)
     end
   end
 end
