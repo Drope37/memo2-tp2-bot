@@ -53,17 +53,7 @@ deploy_test_job:
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.secrets.yaml
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.configmap.yaml
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} set image deployment/telegrambot telegrambot=$CI_REGISTRY_IMAGE:$VERSION
-    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} rollout status deployment/telegrambot --timeout=300s
-    - |
-      ESPERADO="$CI_REGISTRY_IMAGE:$VERSION true"
-      OK=no
-      for i in 1 2 3 4 5 6; do
-        ACTUAL=$(kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} get pods -l app=telegrambot -o jsonpath='{range .items[*]}{.spec.containers[0].image} {.status.containerStatuses[0].ready}{"\n"}{end}')
-        if [ "$ACTUAL" = "$ESPERADO" ]; then OK=si; break; fi
-        sleep 20
-      done
-      echo "Corriendo: $ACTUAL"
-      [ "$OK" = si ]
+    - sh ./scripts/chequeo_deploy.sh ${TEAM}-${CI_ENVIRONMENT_NAME} $CI_REGISTRY_IMAGE:$VERSION
   only:
     - tags
 
@@ -78,17 +68,7 @@ deploy_prod_job:
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.secrets.yaml
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.configmap.yaml
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} set image deployment/telegrambot telegrambot=$CI_REGISTRY_IMAGE:$VERSION
-    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} rollout status deployment/telegrambot --timeout=300s
-    - |
-      ESPERADO="$CI_REGISTRY_IMAGE:$VERSION true"
-      OK=no
-      for i in 1 2 3 4 5 6; do
-        ACTUAL=$(kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} get pods -l app=telegrambot -o jsonpath='{range .items[*]}{.spec.containers[0].image} {.status.containerStatuses[0].ready}{"\n"}{end}')
-        if [ "$ACTUAL" = "$ESPERADO" ]; then OK=si; break; fi
-        sleep 20
-      done
-      echo "Corriendo: $ACTUAL"
-      [ "$OK" = si ]
+    - sh ./scripts/chequeo_deploy.sh ${TEAM}-${CI_ENVIRONMENT_NAME} $CI_REGISTRY_IMAGE:$VERSION
   only:
     - tags
   when: manual
