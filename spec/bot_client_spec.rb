@@ -20,6 +20,16 @@ describe 'BotClient' do
 
       expect { BotClient.new(token).run_once }.not_to raise_error
     end
+
+    it 'sigue funcionando si un usuario bloquea al bot' do
+      bot = { id: 7_156_000, is_bot: true, first_name: 'FiuFlix' }
+      aviso = { chat: { id: 141_733_544, type: 'private' }, from: { id: 141_733_544, is_bot: false, first_name: 'Emilio' }, date: 1_557_782_998,
+                old_chat_member: { status: 'member', user: bot }, new_chat_member: { status: 'kicked', until_date: 0, user: bot } }
+      stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+        .to_return(body: { ok: true, result: [{ update_id: 693_981_730, my_chat_member: aviso }] }.to_json, status: 200)
+
+      expect { BotClient.new(token).run_once }.not_to raise_error
+    end
   end
 
   describe '#atender_una_vuelta' do

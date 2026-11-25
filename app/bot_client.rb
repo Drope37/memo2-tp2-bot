@@ -4,6 +4,8 @@ require 'semantic_logger'
 require 'securerandom'
 
 class BotClient
+  MENSAJES_QUE_SE_ATIENDEN = [Telegram::Bot::Types::Message, Telegram::Bot::Types::CallbackQuery].freeze
+
   def initialize(token = ENV['TELEGRAM_TOKEN'], log_level = ENV['LOG_LEVEL'] || 'error', log_url = ENV['LOG_URL'])
     @token = token
     @username = ENV['TELEGRAM_USERNAME']
@@ -71,6 +73,8 @@ class BotClient
   end
 
   def handle_message(message, bot)
+    return unless MENSAJES_QUE_SE_ATIENDEN.any? { |tipo| message.is_a?(tipo) }
+
     Thread.current[:cid] = correlation_id_de(message)
     SemanticLogger.tagged(Thread.current[:cid]) do
       @logger.info "Mensaje recibido de #{message.from.id}"
