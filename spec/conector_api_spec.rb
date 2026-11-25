@@ -446,4 +446,10 @@ describe ConectorApi do
     expect(conector_api.quitar_de_lista_por_titulo(141_733_544, 'Matrix'))
       .to eq('imdb_id' => 'tt0133093', 'tipo' => 'pelicula', 'titulo' => 'Matrix', 'anio' => 1999)
   end
+
+  it 'lanza ErrorDeApi si la API falla al pedir quitar de la lista' do
+    stub_request(:delete, "#{api_url}/lista-para-ver").with(query: { telegram_id: '141733544', titulo: 'Matrix' }).to_return(status: 500)
+
+    expect { conector_api.quitar_de_lista_por_titulo(141_733_544, 'Matrix') }.to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al quitar de la lista para ver')
+  end
 end

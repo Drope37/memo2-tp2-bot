@@ -72,7 +72,7 @@ class ConectorApi
 
   def quitar_de_lista_por_titulo(telegram_id, titulo)
     response = @http.pedir(:delete, '/lista-para-ver', { telegram_id:, titulo: })
-    JSON.parse(response.body)
+    respuesta_json(response, 200, 'quitar de la lista para ver', tipo: Hash)
   end
 
   def informacion_de_contenido(telegram_id, titulo) = pedir_informacion('/contenidos/informacion', { titulo:, telegram_id: })
