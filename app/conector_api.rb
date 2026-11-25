@@ -72,6 +72,7 @@ class ConectorApi
 
   def quitar_de_lista_por_titulo(telegram_id, titulo)
     response = @http.pedir(:delete, '/lista-para-ver', { telegram_id:, titulo: })
+    raise UsuarioNoRegistradoError if response.status == 403
     raise ContenidoNoEstaEnListaError if response.status == 404
 
     respuesta_json(response, 200, 'quitar de la lista para ver', tipo: Hash)

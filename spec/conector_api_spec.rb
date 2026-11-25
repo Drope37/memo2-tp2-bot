@@ -442,4 +442,11 @@ describe ConectorApi do
 
     expect { conector_api.quitar_de_lista_por_titulo(141_733_544, 'Matrix') }.to raise_error(ContenidoNoEstaEnListaError)
   end
+
+  it 'lanza UsuarioNoRegistradoError si la cuenta que pide quitar de la lista no está registrada' do
+    stub_request(:delete, "#{api_url}/lista-para-ver").with(query: { telegram_id: '141733544', titulo: 'Matrix' })
+                                                      .to_return(status: 403, body: { error: 'La cuenta de Telegram no está registrada' }.to_json)
+
+    expect { conector_api.quitar_de_lista_por_titulo(141_733_544, 'Matrix') }.to raise_error(UsuarioNoRegistradoError)
+  end
 end
