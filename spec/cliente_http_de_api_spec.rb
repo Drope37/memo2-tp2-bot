@@ -24,4 +24,11 @@ describe ClienteHttpDeApi do
   ensure
     Thread.current[:cid] = nil
   end
+
+  it 'lanza ErrorDeApi si no puede conectarse con la API' do
+    stub_request(:get, usuario_url).to_raise(Faraday::ConnectionFailed.new('API caída'))
+
+    expect { cliente.pedir(:get, '/usuarios?telegram_id=141733544') }
+      .to raise_error(ErrorDeApi, 'La API no respondió a GET /usuarios?telegram_id=141733544: Faraday::ConnectionFailed')
+  end
 end
