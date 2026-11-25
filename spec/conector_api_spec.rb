@@ -437,4 +437,13 @@ describe ConectorApi do
     expect(conector_api.agregar_a_lista_elegidos(141_733_544, ['tt0054215']))
       .to eq('agregados' => [{ 'imdb_id' => 'tt0054215', 'tipo' => 'pelicula', 'titulo' => 'Psicosis', 'anio' => 1960 }], 'ya_en_la_lista' => [])
   end
+
+  it 'pide a la API quitar de la lista para ver el contenido con el título pedido' do
+    quitado = { imdb_id: 'tt0133093', tipo: 'pelicula', titulo: 'Matrix', anio: 1999 }
+    stub_request(:delete, "#{api_url}/lista-para-ver").with(query: { telegram_id: '141733544', titulo: 'Matrix' })
+                                                      .to_return(status: 200, body: quitado.to_json)
+
+    expect(conector_api.quitar_de_lista_por_titulo(141_733_544, 'Matrix'))
+      .to eq('imdb_id' => 'tt0133093', 'tipo' => 'pelicula', 'titulo' => 'Matrix', 'anio' => 1999)
+  end
 end

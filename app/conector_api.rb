@@ -73,7 +73,10 @@ class ConectorApi
 
   def agregar_a_lista_elegidos(telegram_id, imdb_ids) = agregar_a_lista({ telegram_id:, imdb_ids: })
 
-  def quitar_de_lista_por_titulo(telegram_id, titulo); end
+  def quitar_de_lista_por_titulo(telegram_id, titulo)
+    response = pedir(:delete, '/lista-para-ver', { telegram_id:, titulo: })
+    JSON.parse(response.body)
+  end
 
   def informacion_de_contenido(telegram_id, titulo) = pedir_informacion('/contenidos/informacion', { titulo:, telegram_id: })
 
@@ -83,7 +86,7 @@ class ConectorApi
 
   def pedir(metodo, ruta, datos = nil)
     url = "#{@api_url}#{ruta}"
-    response = metodo == :get ? @conexion.get(url, datos, cabeceras) : @conexion.public_send(metodo, url, datos.to_json, cabeceras)
+    response = %i[get delete].include?(metodo) ? @conexion.public_send(metodo, url, datos, cabeceras) : @conexion.public_send(metodo, url, datos.to_json, cabeceras)
     @logger.info("#{metodo.upcase} #{url}: HTTP #{response.status}")
     response
   rescue Faraday::Error => e
