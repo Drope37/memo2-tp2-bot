@@ -4,11 +4,13 @@ require_relative 'conector_api'
 require_relative 'clasificador_groq'
 require_relative 'fiu_flix'
 require_relative 'mensajes'
+require_relative 'respuestas_de_consultas'
 require_relative 'respuestas_de_informacion'
 require_relative 'respuestas_de_lista'
 
-class Routes # rubocop:disable Metrics/ClassLength
+class Routes
   include Routing
+  extend RespuestasDeConsultas
   extend RespuestasDeInformacion
   extend RespuestasDeLista
 
@@ -28,28 +30,6 @@ class Routes # rubocop:disable Metrics/ClassLength
 
     clasificador = ClasificadorGroq.new(url: ENV.fetch('GROQ_URL'), api_key: ENV.fetch('GROQ_API_KEY'), modelo: ENV.fetch('GROQ_MODEL'))
     FiuFlix.new(ConectorApi.new(ENV.fetch('API_URL')), clasificador:).interpretar(message.text)
-  end
-
-  def self.mostrar_novedades(bot, message)
-    novedades = fiu_flix.novedades_semanales(message.chat.id)
-    responder(bot, message, Mensajes.novedades(novedades))
-  rescue UsuarioNoRegistradoError
-    responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
-  rescue ErrorDeApi
-    responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
-  end
-
-  def self.mostrar_recomendacion(bot, message, genero)
-    recomendados = fiu_flix.recomendacion(message.chat.id, genero)
-    return responder(bot, message, Mensajes.recomendacion(recomendados, genero)) if recomendados.empty?
-
-    bot.api.send_message(chat_id: message.chat.id, text: Mensajes.recomendacion(recomendados, genero), reply_markup: Mensajes.teclado_de_recomendacion(recomendados))
-  rescue GeneroNoConfiguradoError
-    responder(bot, message, "No tenemos contenido del género #{genero}.")
-  rescue UsuarioNoRegistradoError
-    responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
-  rescue ErrorDeApi
-    responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
 
   on_message '/start' do |bot, message|
