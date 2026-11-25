@@ -30,6 +30,8 @@ module RespuestasDeLista
     responder(bot, message, Mensajes.contenido_quitado(quitado))
   rescue ContenidoNoEstaEnListaError
     responder(bot, message, Mensajes.no_esta_en_tu_lista(titulo))
+  rescue UsuarioNoRegistradoError
+    responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
   rescue ErrorDeApi
     responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end

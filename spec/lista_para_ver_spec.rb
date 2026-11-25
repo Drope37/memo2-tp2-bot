@@ -231,5 +231,18 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'le pide el mail a una cuenta no registrada que pide quitar un título de la lista para ver' do
+      when_groq_answers('quitar_de_lista|Matrix')
+      stub_request(:delete, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544', titulo: 'Matrix' })
+                                                              .to_return(status: 403, body: { error: 'La cuenta de Telegram no está registrada' }.to_json)
+
+      when_i_send_text(token, 'sacá Matrix de mi lista')
+      envio = then_i_get_text(token, 'Para usar el bot, primero necesito tu mail. ¿Me lo pasás?')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
