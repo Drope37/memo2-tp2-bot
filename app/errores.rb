@@ -36,3 +36,6 @@ end
 
 class ContenidoYaEnListaError < StandardError
 end
+
+class ContenidoNoEstaEnListaError < StandardError
+end

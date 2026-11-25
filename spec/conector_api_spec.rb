@@ -435,4 +435,11 @@ describe ConectorApi do
 
     expect { conector_api.quitar_de_lista_por_titulo(141_733_544, 'Matrix') }.to raise_error(ErrorDeApi, 'La API respondió HTTP 500 al quitar de la lista para ver')
   end
+
+  it 'lanza ContenidoNoEstaEnListaError si el contenido que se pide quitar no está en la lista' do
+    stub_request(:delete, "#{api_url}/lista-para-ver").with(query: { telegram_id: '141733544', titulo: 'Matrix' })
+                                                      .to_return(status: 404, body: { error: 'El contenido no está en la lista para ver' }.to_json)
+
+    expect { conector_api.quitar_de_lista_por_titulo(141_733_544, 'Matrix') }.to raise_error(ContenidoNoEstaEnListaError)
+  end
 end
