@@ -92,6 +92,8 @@ module Mensajes
     "#{confirmacion} #{titulos(resultado['ya_en_la_lista'])} ya estaba."
   end
 
+  def self.contenido_quitado(contenido) = "Saqué #{contenido['titulo']} de tu lista para ver."
+
   def self.no_esta_en_el_catalogo(titulo) = "No tenemos \"#{titulo}\" en el catálogo."
 
   def self.contenido_resumido(contenido) = "#{TIPOS_DE_CONTENIDO.fetch(contenido['tipo'])}: #{contenido['titulo']} (#{contenido['anio']})"

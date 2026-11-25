@@ -68,6 +68,7 @@ class Routes
     when :informacion then mostrar_informacion(bot, message, pedido.titulo)
     when :ver_lista then mostrar_lista(bot, message)
     when :agregar_a_lista then agregar_por_titulo(bot, message, pedido.titulo)
+    when :quitar_de_lista then quitar_por_titulo(bot, message, pedido.titulo)
     else saludar(bot, message, Mensajes::MENSAJE_PEDIDO_NO_ENTENDIDO)
     end
   rescue ErrorDeClasificador
