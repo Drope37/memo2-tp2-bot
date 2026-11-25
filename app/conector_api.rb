@@ -3,7 +3,7 @@ require 'semantic_logger'
 require_relative 'errores'
 require_relative 'opciones_de_contenido'
 
-class ConectorApi
+class ConectorApi # rubocop:disable Metrics/ClassLength
   CABECERA_CORRELATION_ID = 'cid'.freeze
   ERRORES_AL_AGREGAR_A_LISTA = { 403 => UsuarioNoRegistradoError, 404 => ContenidoInexistenteError, 409 => ContenidoYaEnListaError }.freeze
   SEGUNDOS_DE_ESPERA = 5
