@@ -216,7 +216,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'issue-41: avisa si la API agota el tiempo de espera y atiende el pedido siguiente' do
+    it 'issue-41: avisa si no hay conexión al pedir una recomendación' do
       when_groq_answers('recomendacion|Acción')
       stub_request(:get, 'https://api.test/recomendaciones')
         .with(query: { telegram_id: '141733544', genero: 'Acción' })
@@ -498,7 +498,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'issue-41: avisa si la API agota el tiempo de espera y atiende el pedido siguiente' do
+    it 'issue-41: avisa y confirma el botón de información si no hay conexión' do
       stub_request(:get, 'https://api.test/contenidos/tt0133093/informacion')
         .with(query: { telegram_id: '141733544' })
         .to_raise(Faraday::ConnectionFailed)
