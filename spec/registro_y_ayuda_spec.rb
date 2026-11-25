@@ -12,6 +12,7 @@ describe 'BotClient' do
       • Información de un contenido: "¿de qué se trata Gladiador?"
       • Ver tu lista para ver: "mostrame mi lista"
       • Agregar un contenido a tu lista: "agregá Dark a mi lista"
+      • Sacar un contenido de tu lista: "sacá Dark de mi lista"
 
       Y cuando Netflix me avise que terminaste algo, te pregunto qué te pareció.
     TEXTO
