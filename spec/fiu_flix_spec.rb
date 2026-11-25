@@ -205,4 +205,12 @@ describe FiuFlix do
 
     expect(described_class.new(conector_api).agregar_a_lista_elegidos(141_733_544, ['tt0054215'])).to eq respuesta
   end
+
+  it 'pide a la API quitar de la lista para ver el contenido con el título pedido' do
+    conector_api = instance_double(ConectorApi)
+    quitado = { 'imdb_id' => 'tt0133093', 'tipo' => 'pelicula', 'titulo' => 'Matrix', 'anio' => 1999 }
+    allow(conector_api).to receive(:quitar_de_lista_por_titulo).with(141_733_544, 'Matrix').and_return(quitado)
+
+    expect(described_class.new(conector_api).quitar_de_lista_por_titulo(141_733_544, 'Matrix')).to eq quitado
+  end
 end

@@ -3,7 +3,7 @@ require 'semantic_logger'
 require_relative 'errores'
 require_relative 'opciones_de_contenido'
 
-class ConectorApi
+class ConectorApi # rubocop:disable Metrics/ClassLength
   CABECERA_CORRELATION_ID = 'cid'.freeze
   ERRORES_AL_AGREGAR_A_LISTA = { 403 => UsuarioNoRegistradoError, 404 => ContenidoInexistenteError, 409 => ContenidoYaEnListaError }.freeze
   SEGUNDOS_DE_ESPERA = 5
@@ -77,6 +77,8 @@ class ConectorApi
   def agregar_a_lista_por_titulo(telegram_id, titulo) = agregar_a_lista({ telegram_id:, titulo: })
 
   def agregar_a_lista_elegidos(telegram_id, imdb_ids) = agregar_a_lista({ telegram_id:, imdb_ids: })
+
+  def quitar_de_lista_por_titulo(telegram_id, titulo); end
 
   def informacion_de_contenido(telegram_id, titulo) = pedir_informacion('/contenidos/informacion', { titulo:, telegram_id: })
 

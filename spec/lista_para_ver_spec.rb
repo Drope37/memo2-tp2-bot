@@ -193,5 +193,18 @@ describe 'BotClient' do
 
       expect([envio, respuesta_al_boton]).to all(have_been_requested)
     end
+
+    it 'QL1: saca de la lista para ver el contenido que nombra el usuario', skip: 'falta que el bot entienda el pedido de quitar y se lo pida a la API' do
+      when_groq_answers('quitar_de_lista|Matrix')
+      quitado = { imdb_id: 'tt0133093', tipo: 'pelicula', titulo: 'Matrix', anio: 1999 }
+      stub_request(:delete, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544', titulo: 'Matrix' }).to_return(status: 200, body: quitado.to_json)
+
+      when_i_send_text(token, 'sacá Matrix de mi lista')
+      envio = then_i_get_text(token, 'Saqué Matrix de tu lista para ver.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
