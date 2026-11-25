@@ -28,6 +28,8 @@ module RespuestasDeLista
   def quitar_por_titulo(bot, message, titulo)
     quitado = fiu_flix.quitar_de_lista_por_titulo(message.chat.id, titulo)
     responder(bot, message, Mensajes.contenido_quitado(quitado))
+  rescue ErrorDeApi
+    responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
 
   def agregar_elegidos(bot, callback, imdb_ids)

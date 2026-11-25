@@ -206,5 +206,17 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'avisa que hubo un problema técnico si la API falla al pedir quitar un título de la lista para ver' do
+      when_groq_answers('quitar_de_lista|Matrix')
+      stub_request(:delete, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544', titulo: 'Matrix' }).to_return(status: 500)
+
+      when_i_send_text(token, 'sacá Matrix de mi lista')
+      envio = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
