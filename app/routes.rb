@@ -35,6 +35,8 @@ class Routes
     responder(bot, message, Mensajes.novedades(novedades))
   rescue UsuarioNoRegistradoError
     responder(bot, message, Mensajes::MENSAJE_PEDIR_MAIL)
+  rescue ErrorDeApi
+    responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
 
   def self.mostrar_recomendacion(bot, message, genero)

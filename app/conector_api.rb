@@ -30,6 +30,7 @@ class ConectorApi
   def novedades_semanales(telegram_id)
     response = pedir(:get, '/novedades/semanales', { telegram_id: })
     raise UsuarioNoRegistradoError if response.status == 403
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir las novedades" unless response.status == 200
 
     JSON.parse(response.body)
   end
