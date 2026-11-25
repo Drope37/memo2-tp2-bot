@@ -134,4 +134,11 @@ describe ClasificadorGroq do
 
     expect(pedido).to have_been_requested
   end
+
+  it 'reconoce un pedido de quitar de la lista para ver con el título que nombra el usuario' do
+    stub_request(:post, groq_url)
+      .to_return(status: 200, body: { choices: [{ message: { content: 'quitar_de_lista|Matrix' } }] }.to_json)
+
+    expect(clasificador.pedido('sacá Matrix de mi lista')).to eq Pedido.new(intencion: :quitar_de_lista, titulo: 'Matrix')
+  end
 end

@@ -6,7 +6,7 @@ require_relative 'pedido'
 
 class ClasificadorGroq
   INTENCIONES_SIN_ARGUMENTO = { 'novedades_semanales' => :novedades_semanales, 'ver_lista' => :ver_lista }.freeze
-  INTENCIONES_CON_TITULO = { 'informacion' => :informacion, 'agregar_a_lista' => :agregar_a_lista }.freeze
+  INTENCIONES_CON_TITULO = { 'informacion' => :informacion, 'agregar_a_lista' => :agregar_a_lista, 'quitar_de_lista' => :quitar_de_lista }.freeze
   INSTRUCCIONES = 'Sos el clasificador de pedidos del bot de FiuFlix. Respondé solo con una de estas etiquetas, sin ningún otro texto: ' \
                   'novedades_semanales (el usuario pide las novedades de la semana). ' \
                   'recomendacion (el usuario pide una recomendación sin nombrar un género), ' \
