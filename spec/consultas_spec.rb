@@ -157,6 +157,46 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
+    it 'issue-41-groq: avisa si el clasificador agota su tiempo de espera' do
+      stub_request(:post, ENV.fetch('GROQ_URL')).to_timeout
+      when_i_send_text(token, '¿qué hay de nuevo esta semana?')
+      aviso = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+
+      BotClient.new(token).run_once
+
+      expect(aviso).to have_been_requested.once
+    end
+
+    it 'avisa si el clasificador pierde la conexión' do
+      stub_request(:post, ENV.fetch('GROQ_URL')).to_raise(Faraday::ConnectionFailed)
+      when_i_send_text(token, '¿qué hay de nuevo esta semana?')
+      aviso = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+
+      BotClient.new(token).run_once
+
+      expect(aviso).to have_been_requested.once
+    end
+
+    {
+      'HTML' => '<html>Bad Gateway</html>',
+      'JSON sin etiqueta' => { choices: [{ message: {} }] }.to_json,
+      'una etiqueta vacía' => { choices: [{ message: { content: ' ' } }] }.to_json,
+      'una etiqueta numérica' => { choices: [{ message: { content: 42 } }] }.to_json
+    }.each do |descripcion, cuerpo|
+      it "avisa si el clasificador devuelve #{descripcion}" do
+        stub_request(:post, ENV.fetch('GROQ_URL')).to_return(status: 200, body: cuerpo)
+        stub_request(:get, 'https://api.test/usuarios?telegram_id=141733544').to_return(status: 200, body: '[]')
+        when_i_send_text(token, '¿qué hay de nuevo esta semana?')
+        aviso = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+        bienvenida = then_i_get_text(token, Mensajes::MENSAJE_BIENVENIDA)
+
+        BotClient.new(token).run_once
+
+        expect(aviso).to have_been_requested.once
+        expect(bienvenida).not_to have_been_requested
+      end
+    end
+
     it 'avisa que hubo un problema técnico si falla el clasificador' do
       stub_request(:post, 'https://api.groq.com/openai/v1/chat/completions').to_return(status: 429)
 

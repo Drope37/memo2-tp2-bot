@@ -6,6 +6,12 @@ describe ClasificadorGroq do
   let(:groq_url) { 'https://api.groq.com/openai/v1/chat/completions' }
   let(:clasificador) { described_class.new(url: groq_url, api_key: 'fake_groq_key', modelo: 'modelo-de-prueba') }
 
+  it 'configura los límites de espera del clasificador' do
+    expect(Faraday).to receive(:new).with(request: { open_timeout: 5, timeout: 5 }).and_call_original
+
+    described_class.new(url: groq_url, api_key: 'fake_groq_key', modelo: 'modelo-de-prueba')
+  end
+
   it 'reconoce un pedido de novedades enviándole a Groq el texto del usuario' do
     pedido = stub_request(:post, groq_url)
              .with(headers: { 'Authorization' => 'Bearer fake_groq_key' },
