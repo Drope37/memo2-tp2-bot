@@ -38,6 +38,13 @@ module RespuestasDeLista
     responder(bot, message, Mensajes::MENSAJE_ERROR_TECNICO)
   end
 
+  def quitar_elegido(bot, callback, imdb_id)
+    quitado = fiu_flix.quitar_de_lista_elegido(callback.message.chat.id, imdb_id)
+    responder(bot, callback.message, Mensajes.contenido_quitado(quitado))
+  ensure
+    bot.api.answer_callback_query(callback_query_id: callback.id)
+  end
+
   def agregar_elegidos(bot, callback, imdb_ids)
     resultado = fiu_flix.agregar_a_lista_elegidos(callback.message.chat.id, imdb_ids)
     responder(bot, callback.message, Mensajes.contenidos_agregados(resultado))

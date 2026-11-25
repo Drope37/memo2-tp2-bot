@@ -7,7 +7,7 @@ require_relative 'mensajes'
 require_relative 'respuestas_de_informacion'
 require_relative 'respuestas_de_lista'
 
-class Routes
+class Routes # rubocop:disable Metrics/ClassLength
   include Routing
   extend RespuestasDeInformacion
   extend RespuestasDeLista
@@ -108,6 +108,10 @@ class Routes
 
   on_callback_data_pattern(/\Alista:(?<imdb_ids>[^:]+)\z/) do |bot, callback, args|
     agregar_elegidos(bot, callback, args['imdb_ids'].split(','))
+  end
+
+  on_callback_data_pattern(/\Aquitar:(?<imdb_id>[^:]+)\z/) do |bot, callback, args|
+    quitar_elegido(bot, callback, args['imdb_id'])
   end
 
   on_callback_data_pattern(/\Ainfo:(?<imdb_id>[^:]+)\z/) do |bot, callback, args|

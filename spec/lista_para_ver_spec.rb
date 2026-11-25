@@ -259,7 +259,7 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
-    it 'QL6: saca de la lista para ver el contenido elegido con un botón', skip: 'falta que el bot atienda el botón de quitar y se lo pida a la API' do
+    it 'QL6: saca de la lista para ver el contenido elegido con un botón' do
       quitado = { imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }
       stub_request(:delete, 'https://api.test/lista-para-ver/tt0054215').with(query: { telegram_id: '141733544' }).to_return(status: 200, body: quitado.to_json)
 
