@@ -218,5 +218,18 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'QL3: avisa que el contenido que se pide quitar no está en la lista para ver' do
+      when_groq_answers('quitar_de_lista|Matrix')
+      stub_request(:delete, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544', titulo: 'Matrix' })
+                                                              .to_return(status: 404, body: { error: 'El contenido no está en la lista para ver' }.to_json)
+
+      when_i_send_text(token, 'sacá Matrix de mi lista')
+      envio = then_i_get_text(token, 'Matrix no está en tu lista para ver.')
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end
