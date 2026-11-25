@@ -244,5 +244,19 @@ describe 'BotClient' do
 
       expect(envio).to have_been_requested
     end
+
+    it 'QL5: ofrece elegir cuál quitar entre los contenidos de la lista que tienen el título pedido', skip: 'falta que el bot muestre las opciones para elegir cuál quitar' do
+      when_groq_answers('quitar_de_lista|Psicosis')
+      opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt0155975', tipo: 'pelicula', titulo: 'Psicosis', anio: 1998 }]
+      stub_request(:delete, 'https://api.test/lista-para-ver').with(query: { telegram_id: '141733544', titulo: 'Psicosis' }).to_return(status: 300, body: opciones.to_json)
+
+      when_i_send_text(token, 'sacá Psicosis de mi lista')
+      envio = then_i_get_options(token, 'Encontré más de un contenido con ese título. ¿Cuál querés?',
+                                 [['Película: Psicosis (1960)', 'quitar:tt0054215'], ['Película: Psicosis (1998)', 'quitar:tt0155975']])
+
+      BotClient.new(token).run_once
+
+      expect(envio).to have_been_requested
+    end
   end
 end

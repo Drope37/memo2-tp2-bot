@@ -449,4 +449,11 @@ describe ConectorApi do
 
     expect { conector_api.quitar_de_lista_por_titulo(141_733_544, 'Matrix') }.to raise_error(UsuarioNoRegistradoError)
   end
+
+  it 'devuelve las opciones cuando hay varios contenidos en la lista con el título que se pide quitar' do
+    opciones = [{ imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }, { imdb_id: 'tt0155975', tipo: 'pelicula', titulo: 'Psicosis', anio: 1998 }]
+    stub_request(:delete, "#{api_url}/lista-para-ver").with(query: { telegram_id: '141733544', titulo: 'Psicosis' }).to_return(status: 300, body: opciones.to_json)
+
+    expect(conector_api.quitar_de_lista_por_titulo(141_733_544, 'Psicosis')).to eq OpcionesDeContenido.new(opciones: JSON.parse(opciones.to_json))
+  end
 end
