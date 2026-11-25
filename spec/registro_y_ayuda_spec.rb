@@ -103,7 +103,7 @@ describe 'BotClient' do
     it 'RU1: registra la cuenta con el mail que manda el usuario' do
       stub_request(:post, 'https://api.test/usuarios')
         .with(body: { telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
-        .to_return(status: 201)
+        .to_return(status: 201, body: { id: 1, telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
 
       when_i_send_text(token, 'juan@mail.com')
       envio = then_i_get_text(token, '¡Listo! Quedaste registrado con juan@mail.com.')
@@ -116,7 +116,7 @@ describe 'BotClient' do
     it 'RU2: avisa que la cuenta ya está registrada si manda otro mail' do
       stub_request(:post, 'https://api.test/usuarios')
         .with(body: { telegram_id: 141_733_544, email: 'otro@mail.com' }.to_json)
-        .to_return(status: 409)
+        .to_return(status: 409, body: { error: 'La cuenta de Telegram ya está registrada' }.to_json)
 
       when_i_send_text(token, 'otro@mail.com')
       envio = then_i_get_text(token, 'Esta cuenta de Telegram ya está registrada.')

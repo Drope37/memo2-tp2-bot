@@ -7,7 +7,9 @@ describe 'BotClient' do
   describe 'calificar película' do
     it 'pregunta qué le pareció una película pendiente, con botones del 1 al 5, y avisa a la API que ya preguntó' do
       when_api_has_pending_ratings([{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }])
-      aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/1').with(body: { preguntada: true }.to_json).to_return(status: 200)
+      aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/1')
+              .with(body: { preguntada: true }.to_json)
+              .to_return(status: 200, body: { id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }.to_json)
       envio = then_i_get_rating_question(token, '¿Qué te pareció Matrix?', 'tt0133093')
 
       BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token))
@@ -22,7 +24,8 @@ describe 'BotClient' do
       then_telegram_rejects_message(token, '¿Qué te pareció Matrix?')
       then_i_get_rating_question(token, '¿Qué te pareció Titanic?', 'tt0120338')
       aviso_de_matrix = stub_request(:patch, 'https://api.test/calificaciones/pendientes/1')
-      aviso_de_titanic = stub_request(:patch, 'https://api.test/calificaciones/pendientes/2').to_return(status: 200)
+      aviso_de_titanic = stub_request(:patch, 'https://api.test/calificaciones/pendientes/2')
+                         .to_return(status: 200, body: { id: 2, telegram_id: 141_733_544, imdb_id: 'tt0120338', titulo: 'Titanic' }.to_json)
 
       BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token))
 
@@ -84,7 +87,7 @@ describe 'BotClient' do
       pregunta = then_i_get_rating_question(token, '¿Qué te pareció Chernobyl?', 'tt1234567')
       aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/7')
               .with(body: { preguntada: true }.to_json)
-              .to_return(status: 200)
+              .to_return(status: 200, body: { id: 7, telegram_id: 141_733_544, imdb_id: 'tt1234567', titulo: 'Chernobyl' }.to_json)
 
       BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token))
 
@@ -112,7 +115,7 @@ describe 'BotClient' do
       pregunta = then_i_get_rating_question(token, '¿Qué te pareció Dark?', 'tt5753856')
       aviso = stub_request(:patch, 'https://api.test/calificaciones/pendientes/8')
               .with(body: { preguntada: true }.to_json)
-              .to_return(status: 200)
+              .to_return(status: 200, body: { id: 8, telegram_id: 141_733_544, imdb_id: 'tt5753856', titulo: 'Dark' }.to_json)
 
       BotClient.new(token).preguntar_calificaciones_pendientes(Telegram::Bot::Client.new(token))
 

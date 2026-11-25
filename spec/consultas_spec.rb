@@ -98,6 +98,22 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
+    { 'HTML' => '<html>Bad Gateway</html>', 'un objeto JSON' => '{}' }.each do |formato, cuerpo|
+      it "issue-41-json: avisa si novedades devuelve #{formato} con HTTP 200" do
+        stub_request(:get, 'https://api.test/novedades/semanales')
+          .with(query: { telegram_id: '141733544' })
+          .to_return(status: 200, body: cuerpo)
+        when_i_send_text(token, 'novedades')
+        aviso = then_i_get_text(token, 'Hubo un problema técnico, probá de nuevo más tarde.')
+        sin_novedades = then_i_get_text(token, 'No hay novedades esta semana.')
+
+        BotClient.new(token).run_once
+
+        expect(aviso).to have_been_requested.once
+        expect(sin_novedades).not_to have_been_requested
+      end
+    end
+
     it 'issue-41: avisa si novedades agota el tiempo de espera de la API y atiende el pedido siguiente' do
       stub_request(:get, 'https://api.test/novedades/semanales')
         .with(query: { telegram_id: '141733544' })

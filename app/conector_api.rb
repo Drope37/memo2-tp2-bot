@@ -16,9 +16,7 @@ class ConectorApi
 
   def registrado?(telegram_id)
     response = pedir(:get, "/usuarios?telegram_id=#{telegram_id}")
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al consultar la cuenta" unless response.status == 200
-
-    JSON.parse(response.body).any?
+    respuesta_json(response, 200, 'consultar la cuenta').any?
   end
 
   def registrar(telegram_id, email)
@@ -26,52 +24,49 @@ class ConectorApi
     raise MailInvalidoError if response.status == 400
     raise MailYaRegistradoError if respondio_error?(response, 409, 'El mail ya está registrado')
     raise CuentaYaRegistradaError if response.status == 409
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al registrar la cuenta" unless response.status == 201
+
+    respuesta_json(response, 201, 'registrar la cuenta', tipo: Hash)
+    nil
   end
 
   def novedades_semanales(telegram_id)
     response = pedir(:get, '/novedades/semanales', { telegram_id: })
     raise UsuarioNoRegistradoError if response.status == 403
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir las novedades" unless response.status == 200
 
-    JSON.parse(response.body)
+    respuesta_json(response, 200, 'pedir las novedades')
   end
 
   def recomendaciones(telegram_id, genero)
     response = pedir(:get, '/recomendaciones', { telegram_id:, genero: }.compact)
     raise UsuarioNoRegistradoError if response.status == 403
     raise GeneroNoConfiguradoError if response.status == 400
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir una recomendación" unless response.status == 200
 
-    JSON.parse(response.body)
+    respuesta_json(response, 200, 'pedir una recomendación')
   end
 
   def calificaciones_pendientes
     response = pedir(:get, '/calificaciones/pendientes')
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir las calificaciones pendientes" unless response.status == 200
-
-    JSON.parse(response.body)
+    respuesta_json(response, 200, 'pedir las calificaciones pendientes')
   end
 
   def marcar_calificacion_preguntada(id)
     response = pedir(:patch, "/calificaciones/pendientes/#{id}", { preguntada: true })
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al marcar como preguntada la calificación pendiente" unless response.status == 200
+    respuesta_json(response, 200, 'marcar como preguntada la calificación pendiente', tipo: Hash)
+    nil
   end
 
   def calificar(telegram_id, imdb_id, puntaje)
     response = pedir(:post, '/calificaciones', { telegram_id:, imdb_id:, puntaje: })
     raise ContenidoYaCalificadoError if response.status == 409
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al registrar la calificación" unless response.status == 201
 
-    JSON.parse(response.body)
+    respuesta_json(response, 201, 'registrar la calificación', tipo: Hash)
   end
 
   def lista_para_ver(telegram_id)
     response = pedir(:get, '/lista-para-ver', { telegram_id: })
     raise UsuarioNoRegistradoError if response.status == 403
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al pedir la lista para ver" unless response.status == 200
 
-    JSON.parse(response.body)
+    respuesta_json(response, 200, 'pedir la lista para ver')
   end
 
   def agregar_a_lista_por_titulo(telegram_id, titulo) = agregar_a_lista({ telegram_id:, titulo: })
@@ -99,10 +94,9 @@ class ConectorApi
     response = pedir(:post, '/lista-para-ver', datos)
     error = ERRORES_AL_AGREGAR_A_LISTA[response.status]
     raise error if error
-    return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if response.status == 300
-    raise ErrorDeApi, "La API respondió HTTP #{response.status} al agregar a la lista para ver" unless response.status == 201
+    return OpcionesDeContenido.new(opciones: json_de(response, Array)) if response.status == 300
 
-    JSON.parse(response.body)
+    respuesta_json(response, 201, 'agregar a la lista para ver', tipo: Hash)
   end
 
   def pedir_informacion(ruta, parametros)
@@ -110,10 +104,9 @@ class ConectorApi
     estado = response.status
     raise UsuarioNoRegistradoError if estado == 403
     raise error_de_contenido_no_encontrado(response) if estado == 404
-    return OpcionesDeContenido.new(opciones: JSON.parse(response.body)) if estado == 300
-    raise ErrorDeApi, "La API respondió HTTP #{estado} al pedir información" unless estado == 200
+    return OpcionesDeContenido.new(opciones: json_de(response, Array)) if estado == 300
 
-    JSON.parse(response.body)
+    respuesta_json(response, 200, 'pedir información', tipo: Hash)
   end
 
   def error_de_contenido_no_encontrado(response)
@@ -121,9 +114,22 @@ class ConectorApi
   end
 
   def respondio_error?(response, estado, mensaje)
-    response.status == estado && JSON.parse(response.body.to_s)['error'] == mensaje
+    response.status == estado && json_de(response, Hash)['error'] == mensaje
+  end
+
+  def respuesta_json(response, estado_esperado, operacion, tipo: Array)
+    raise ErrorDeApi, "La API respondió HTTP #{response.status} al #{operacion}" unless response.status == estado_esperado
+
+    json_de(response, tipo)
+  end
+
+  def json_de(response, tipo)
+    datos = JSON.parse(response.body.to_s)
+    raise ErrorDeApi, "La API devolvió un JSON de formato inesperado (HTTP #{response.status})" unless datos.is_a?(tipo)
+
+    datos
   rescue JSON::ParserError
-    false
+    raise ErrorDeApi, "La API devolvió un cuerpo que no es JSON (HTTP #{response.status})"
   end
 
   def cabeceras

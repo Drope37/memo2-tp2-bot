@@ -27,7 +27,8 @@ describe 'BotClient' do
       when_i_send_text(token, '/version')
       respuesta = then_i_get_text(token, Version.current)
       when_api_has_pending_ratings([{ id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }])
-      stub_request(:patch, 'https://api.test/calificaciones/pendientes/1').to_return(status: 200)
+      stub_request(:patch, 'https://api.test/calificaciones/pendientes/1')
+        .to_return(status: 200, body: { id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }.to_json)
       pregunta = then_i_get_rating_question(token, '¿Qué te pareció Matrix?', 'tt0133093')
 
       BotClient.new(token).atender_una_vuelta(Telegram::Bot::Client.new(token))

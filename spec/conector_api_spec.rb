@@ -13,6 +13,32 @@ describe ConectorApi do
     described_class.new(api_url)
   end
 
+  it 'issue-41-json: rechaza un alta de usuario sin el JSON de confirmación' do
+    stub_request(:post, "#{api_url}/usuarios").to_return(status: 201, body: '')
+
+    expect { conector_api.registrar(141_733_544, 'juan@mail.com') }.to raise_error(ErrorDeApi)
+  end
+
+  it 'issue-41-json: rechaza el HTML de un conflicto al registrar un usuario' do
+    stub_request(:post, "#{api_url}/usuarios").to_return(status: 409, body: '<html>Conflict</html>')
+
+    expect { conector_api.registrar(141_733_544, 'juan@mail.com') }.to raise_error(ErrorDeApi)
+  end
+
+  it 'issue-41-json: rechaza el HTML de un 404 al consultar información' do
+    stub_request(:get, "#{api_url}/contenidos/informacion")
+      .with(query: { titulo: 'Matrix', telegram_id: '141733544' })
+      .to_return(status: 404, body: '<html>Not Found</html>')
+
+    expect { conector_api.informacion_de_contenido(141_733_544, 'Matrix') }.to raise_error(ErrorDeApi)
+  end
+
+  it 'issue-41-json: rechaza una confirmación de pendiente sin el objeto JSON' do
+    stub_request(:patch, "#{api_url}/calificaciones/pendientes/1").to_return(status: 200, body: '[]')
+
+    expect { conector_api.marcar_calificacion_preguntada(1) }.to raise_error(ErrorDeApi)
+  end
+
   it 'indica que la cuenta no esta registrada si la API no devuelve usuarios' do
     stub_request(:get, usuario_url).to_return(status: 200, body: '[]')
 
@@ -42,7 +68,7 @@ describe ConectorApi do
   end
 
   it 'registra la cuenta enviando a la API su id de Telegram y su mail' do
-    stub_request(:post, "#{api_url}/usuarios").to_return(status: 201)
+    stub_request(:post, "#{api_url}/usuarios").to_return(status: 201, body: { id: 1, telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
 
     conector_api.registrar(141_733_544, 'juan@mail.com')
 
@@ -52,7 +78,7 @@ describe ConectorApi do
 
   it 'loguea cada registro en la API con el código de respuesta' do
     logger = instance_double(SemanticLogger::Logger)
-    stub_request(:post, "#{api_url}/usuarios").to_return(status: 201)
+    stub_request(:post, "#{api_url}/usuarios").to_return(status: 201, body: { id: 1, telegram_id: 141_733_544, email: 'juan@mail.com' }.to_json)
 
     expect(logger).to receive(:info).with("POST #{api_url}/usuarios: HTTP 201")
 
@@ -67,7 +93,7 @@ describe ConectorApi do
   end
 
   it 'lanza CuentaYaRegistradaError si la API responde que la cuenta ya está registrada' do
-    stub_request(:post, "#{api_url}/usuarios").to_return(status: 409)
+    stub_request(:post, "#{api_url}/usuarios").to_return(status: 409, body: { error: 'La cuenta de Telegram ya está registrada' }.to_json)
 
     expect { conector_api.registrar(141_733_544, 'otro@mail.com') }.to raise_error(CuentaYaRegistradaError)
   end
@@ -127,7 +153,7 @@ describe ConectorApi do
   it 'avisa a la API que preguntó la calificación pendiente' do
     aviso = stub_request(:patch, "#{api_url}/calificaciones/pendientes/1")
             .with(body: { preguntada: true }.to_json, headers: { 'Content-Type' => 'application/json' })
-            .to_return(status: 200)
+            .to_return(status: 200, body: { id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }.to_json)
 
     conector_api.marcar_calificacion_preguntada(1)
 
@@ -136,7 +162,7 @@ describe ConectorApi do
 
   it 'loguea el aviso de calificación preguntada con el código de respuesta' do
     logger = instance_double(SemanticLogger::Logger)
-    stub_request(:patch, "#{api_url}/calificaciones/pendientes/1").to_return(status: 200)
+    stub_request(:patch, "#{api_url}/calificaciones/pendientes/1").to_return(status: 200, body: { id: 1, telegram_id: 141_733_544, imdb_id: 'tt0133093', titulo: 'Matrix' }.to_json)
 
     expect(logger).to receive(:info).with("PATCH #{api_url}/calificaciones/pendientes/1: HTTP 200")
 
@@ -256,7 +282,8 @@ describe ConectorApi do
   end
 
   it 'lanza ContenidoInexistenteError si no hay un contenido con ese título' do
-    stub_request(:get, "#{api_url}/contenidos/informacion").with(query: { titulo: 'Gladiator', telegram_id: '141733544' }).to_return(status: 404)
+    stub_request(:get, "#{api_url}/contenidos/informacion").with(query: { titulo: 'Gladiator', telegram_id: '141733544' })
+                                                           .to_return(status: 404, body: { error: 'El contenido no existe' }.to_json)
 
     expect { conector_api.informacion_de_contenido(141_733_544, 'Gladiator') }.to raise_error(ContenidoInexistenteError)
   end
