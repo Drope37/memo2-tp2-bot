@@ -456,4 +456,12 @@ describe ConectorApi do
 
     expect(conector_api.quitar_de_lista_por_titulo(141_733_544, 'Psicosis')).to eq OpcionesDeContenido.new(opciones: JSON.parse(opciones.to_json))
   end
+
+  it 'pide a la API quitar de la lista para ver el contenido elegido' do
+    quitado = { imdb_id: 'tt0054215', tipo: 'pelicula', titulo: 'Psicosis', anio: 1960 }
+    stub_request(:delete, "#{api_url}/lista-para-ver/tt0054215").with(query: { telegram_id: '141733544' }).to_return(status: 200, body: quitado.to_json)
+
+    expect(conector_api.quitar_de_lista_elegido(141_733_544, 'tt0054215'))
+      .to eq('imdb_id' => 'tt0054215', 'tipo' => 'pelicula', 'titulo' => 'Psicosis', 'anio' => 1960)
+  end
 end
