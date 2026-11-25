@@ -70,14 +70,7 @@ class ConectorApi
 
   def agregar_a_lista_elegidos(telegram_id, imdb_ids) = agregar_a_lista({ telegram_id:, imdb_ids: })
 
-  def quitar_de_lista_por_titulo(telegram_id, titulo)
-    response = @http.pedir(:delete, '/lista-para-ver', { telegram_id:, titulo: })
-    raise UsuarioNoRegistradoError if response.status == 403
-    raise ContenidoNoEstaEnListaError if response.status == 404
-    return OpcionesDeContenido.new(opciones: json_de(response, Array)) if response.status == 300
-
-    respuesta_json(response, 200, 'quitar de la lista para ver', tipo: Hash)
-  end
+  def quitar_de_lista_por_titulo(telegram_id, titulo) = quitar_de_lista('/lista-para-ver', { telegram_id:, titulo: })
 
   def quitar_de_lista_elegido(telegram_id, imdb_id); end
 
@@ -96,6 +89,15 @@ class ConectorApi
     respuesta_json(response, 201, 'agregar a la lista para ver', tipo: Hash)
   end
 
+   def quitar_de_lista(ruta, parametros)
+    response = @http.pedir(:delete, ruta, parametros)
+    raise UsuarioNoRegistradoError if response.status == 403
+    raise ContenidoNoEstaEnListaError if response.status == 404
+    return OpcionesDeContenido.new(opciones: json_de(response, Array)) if response.status == 300
+
+    respuesta_json(response, 200, 'quitar de la lista para ver', tipo: Hash)
+  end 
+  
   def pedir_informacion(ruta, parametros)
     response = @http.pedir(:get, ruta, parametros)
     estado = response.status
