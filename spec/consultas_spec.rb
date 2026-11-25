@@ -462,6 +462,32 @@ describe 'BotClient' do
       expect(envio).to have_been_requested
     end
 
+    it 'issue-41-traduccion: muestra la sinopsis original si Groq agota la espera al traducir' do
+      when_groq_answers('informacion|Matrix')
+      traduccion = stub_request(:post, ENV.fetch('GROQ_URL')).with(body: /A hacker discovers/).to_timeout
+      stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
+      when_i_send_text(token, '¿De qué se trata Matrix?')
+      envio = then_i_get_text(token, mensaje_de_matrix.sub('Un hacker descubre que el mundo en el que vive es una simulación.', informacion_de_matrix.fetch(:sinopsis)))
+
+      BotClient.new(token).run_once
+
+      expect([traduccion, envio]).to all(have_been_requested.once)
+    end
+
+    it 'issue-41-traduccion: muestra la sinopsis original si Groq devuelve HTML al traducir' do
+      when_groq_answers('informacion|Matrix')
+      traduccion = stub_request(:post, ENV.fetch('GROQ_URL'))
+                   .with(body: /A hacker discovers/)
+                   .to_return(status: 200, body: '<html>Bad Gateway</html>')
+      stub_request(:get, 'https://api.test/contenidos/informacion').with(query: { titulo: 'Matrix', telegram_id: '141733544' }).to_return(status: 200, body: informacion_de_matrix.to_json)
+      when_i_send_text(token, '¿De qué se trata Matrix?')
+      envio = then_i_get_text(token, mensaje_de_matrix.sub('Un hacker descubre que el mundo en el que vive es una simulación.', informacion_de_matrix.fetch(:sinopsis)))
+
+      BotClient.new(token).run_once
+
+      expect([traduccion, envio]).to all(have_been_requested.once)
+    end
+
     it 'IC14: muestra la sinopsis en inglés, como la tiene OMDb, si la traducción falla' do
       when_groq_answers('informacion|Matrix')
       when_groq_fails_to_translate('A hacker discovers that the world he lives in is a simulation.')

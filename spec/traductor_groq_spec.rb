@@ -27,6 +27,18 @@ describe TraductorGroq do
     expect(pedido).to have_been_requested
   end
 
+  {
+    'sin traducción' => { choices: [{ message: {} }] },
+    'con traducción vacía' => { choices: [{ message: { content: ' ' } }] },
+    'con traducción numérica' => { choices: [{ message: { content: 42 } }] }
+  }.each do |descripcion, respuesta|
+    it "issue-41-traduccion: rechaza un JSON #{descripcion}" do
+      stub_request(:post, groq_url).to_return(status: 200, body: respuesta.to_json)
+
+      expect { traductor.traducir('A hacker.') }.to raise_error(ErrorDeTraduccion)
+    end
+  end
+
   it 'lanza un error de traducción si Groq no responde bien' do
     stub_request(:post, groq_url).to_return(status: 429, body: { error: { message: 'Rate limit reached' } }.to_json)
 

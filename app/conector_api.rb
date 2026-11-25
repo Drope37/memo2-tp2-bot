@@ -116,9 +116,7 @@ class ConectorApi # rubocop:disable Metrics/ClassLength
     respondio_error?(response, 404, 'No hay información del contenido') ? InformacionNoEncontradaError : ContenidoInexistenteError
   end
 
-  def respondio_error?(response, estado, mensaje)
-    response.status == estado && json_de(response, Hash)['error'] == mensaje
-  end
+  def respondio_error?(response, estado, mensaje) = response.status == estado && json_de(response, Hash)['error'] == mensaje
 
   def respuesta_json(response, estado_esperado, operacion, tipo: Array)
     raise ErrorDeApi, "La API respondió HTTP #{response.status} al #{operacion}" unless response.status == estado_esperado
